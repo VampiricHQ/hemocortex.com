@@ -147,11 +147,16 @@ h1 span, em { color: var(--pink); }
 .source:hover { background: var(--paper); }
 .roadmap { font-weight: bold; }
 footer {
+  flex-wrap: wrap;
+  row-gap: 12px;
   border-top: 1px solid #bd93f933;
   color: #d3cde2;
   padding-block: 16px;
   font-size: 15px;
 }
+
+footer .division { flex-basis: 100%; font-size: 13px; line-height: 1.5; }
+footer .division a { display: inline; color: var(--lilac); }
 
 .motion::before { content: ""; background: url("icons/play.svg") center / contain no-repeat; }
 .motion.playing::before { background-image: url("icons/pause.svg"); }
@@ -180,7 +185,7 @@ footer {
 @media (max-width: 620px) {
   header nav { gap: .85em; }
   .detail { display: none; }
-  footer { flex-wrap: wrap; gap: 8px; }
+  footer { gap: 8px; }
   footer nav { flex: 1; justify-content: space-between; }
   .home footer .motion { width: 44px; justify-content: center; font-size: 0; }
   .intro { font-size: clamp(15px, 4.45vw, 19px); }
