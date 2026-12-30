@@ -2,7 +2,7 @@
 
 # Hemocortex.com
 
-A static introduction to [Hemocortex](https://github.com/maplepreneur/hemocortex), a relational database written in Blood. The public site lives at [hemocortex.com](https://hemocortex.com/). Edit the files in `public/`. No application backend, database or frontend build is required.
+A static introduction to [Hemocortex](https://github.com/VampiricHQ/hemocortex), a relational database written in Blood. The public site lives at [hemocortex.com](https://hemocortex.com/). Edit the files in `public/`. No application backend, database or frontend build is required.
 
 ## Brand kit
 
@@ -10,7 +10,7 @@ Open [the download page](public/brand/index.html) to preview or save the [logo, 
 
 A pink blood drop surrounds three lilac database layers on Night. The animated mark pulses as the layers light up in sequence. Leave a quarter of the drop's width clear on each side. Use the full logo at 150 px or wider, the standalone mark from 32 px and [the small cut](public/favicon.svg) for browser tabs. The logo uses outlined Dank Mono Bold. Site text uses the local font with a monospace fallback. No font files are distributed.
 
-The [Vampiric guide](https://github.com/maplepreneur/vampiric.dev/tree/f8b0d7e741d312e3db3c7ab4105ade9e029f67e1/brand) supplies the palette and visual conventions. Keep the [Vampiric Icons notices](public/icons/NOTICES.txt) with the interface icons, including the inline Tabler GitHub drawing.
+The [Vampiric guide](https://github.com/VampiricHQ/vampiric.dev/tree/f8b0d7e741d312e3db3c7ab4105ade9e029f67e1/brand) supplies the palette and visual conventions. Keep the [Vampiric Icons notices](public/icons/NOTICES.txt) with the interface icons, including the inline Tabler GitHub drawing.
 
 Both pages start with still artwork. [The motion script](public/motion.js) loads the lightweight video and animated SVGs unless the browser requests reduced motion or data saving. The play and pause button controls the whole page. The animated SVGs also respect reduced motion when embedded elsewhere.
 

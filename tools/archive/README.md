@@ -1,6 +1,6 @@
 # The Archive
 
-[The source illustration](plate.png) depicts a moonlit archive with three tiers of lancet windows and a stained-glass drop. It was generated for Hemocortex with the [Vampiric castle](https://github.com/maplepreneur/vampiric.dev/blob/f8b0d7e741d312e3db3c7ab4105ade9e029f67e1/site/art/castle.png) as a style reference.
+[The source illustration](plate.png) depicts a moonlit archive with three tiers of lancet windows and a stained-glass drop. It was generated for Hemocortex with the [Vampiric castle](https://github.com/VampiricHQ/vampiric.dev/blob/f8b0d7e741d312e3db3c7ab4105ade9e029f67e1/site/art/castle.png) as a style reference.
 
 [The renderer](main.blood) draws two bats with articulated wings, the heartbeat in the glass, flickering lanterns, stars and reflections. Its coordinates match the original 1672 × 941 plate. All three silent 12-second loops run at 24 fps, with each corresponding still taken from the first frame.
 
