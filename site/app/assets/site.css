@@ -104,6 +104,7 @@ th { color: var(--dim); font: 500 .9rem system-ui, sans-serif }
 th:first-child { text-align: left; padding-left: 0 }
 tbody th { color: var(--paper); font-size: 1rem }
 th small { display: block; margin-top: 4px; color: var(--soft) }
+.comparison { overflow-x: auto; color: #7fefcf }
 .higher { color: #ffb188 }
 .lower { color: #7fefcf }
 .docs { grid-template-columns: minmax(185px, 22%) minmax(0, 750px) }

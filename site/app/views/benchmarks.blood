@@ -39,8 +39,28 @@ priv fn benchmarks(data: [Sample]) -> html.Html fails { std.sys.IoError } {
     }
     html"""
 <div class="wrap section">
-<p class="kicker">Group commit · 30 Dec 2026</p>
+<p class="kicker">Database comparison · 29 Dec 2026</p>
 <h1>Benchmarks<span>.</span></h1>
+<p class="lead">Hemocortex was 2.70× faster than SQLite on a single ID lookup. In server mode, the same lookup was 1.80× faster than MySQL and 6.49× faster than MongoDB.</p>
+<section class="panel experiment">
+<h2>How much faster was Hemocortex?</h2>
+<p>Each multiplier compares median wait times. At 2×, Hemocortex took half the time. SQLite and PostgreSQL were faster on single commits.</p>
+<div class="comparison" role="region" aria-label="Median speed by database and operation" tabindex="0">
+<table>
+<thead><tr><th scope="col">Compared with</th><th scope="col">One ID</th><th scope="col">Missing ID</th><th scope="col">10 ordered rows</th><th scope="col">Single commit</th></tr></thead>
+<tbody>
+<tr><th scope="row">SQLite <small>Embedded</small></th><td>2.70×</td><td>3.89×</td><td>2.31×</td><td class="higher">SQLite 1.65×</td></tr>
+<tr><th scope="row">PostgreSQL <small>Server</small></th><td>2.30×</td><td>2.01×</td><td>2.47×</td><td class="higher">PostgreSQL 1.44×</td></tr>
+<tr><th scope="row">MySQL <small>Server</small></th><td>1.80×</td><td>1.51×</td><td>2.05×</td><td>1.42×</td></tr>
+<tr><th scope="row">MongoDB <small>Server</small></th><td>6.49×</td><td>5.06×</td><td>8.53×</td><td>1.42×</td></tr>
+<tr><th scope="row">SurrealDB <small>Server</small></th><td>4.95×</td><td>4.32×</td><td>35.67×</td><td>1.95×</td></tr>
+</tbody></table>
+</div>
+<p class="note">One client ran nine rounds against 1,024 records that fit in memory. We compared the median of each database’s nine round medians, matching embedded and server modes. Times include driver and transport costs, including JSON over WebSocket for SurrealDB. These results measure latency for this workload, not concurrent throughput.</p>
+<p><a href="https://github.com/VampiricHQ/hemocortex/tree/0c8bc3e9d26708ce001af522ee8f17cf91edd27c/bench/preview">Method and raw runs</a> · <a href="https://github.com/VampiricHQ/hemocortex/blob/0c8bc3e9d26708ce001af522ee8f17cf91edd27c/bench/preview/durable/summary.csv">Median and p95 times (CSV)</a></p>
+</section>
+<p class="kicker">Hemocortex · 30 Dec 2026</p>
+<h2>Group commit</h2>
 <p class="lead">How long does a durable write take? Compare the same workload before and after grouping commits. Lower times are better.</p>
 <div class="panel experiment">
 <div class="choices">

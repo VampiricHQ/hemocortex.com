@@ -12,7 +12,7 @@ priv fn pages(edition: Edition, results: [Sample]) -> Vec<Page> fails { std.sys.
     let list: Vec<Page> = [
         Page { name: "home", title: "Hemocortex", summary: "A relational database written in Blood. Embed the engine or run a standalone server.", body: home(posts, results)? },
         Page { name: "docs", title: "Documentation", summary: "Run the Linux preview, try SQL and open Vampiric Studio.", body: docs() },
-        Page { name: "benchmarks", title: "Benchmarks", summary: "Compare durable batch and server reply latency before and after group commit.", body: benchmarks(results)? },
+        Page { name: "benchmarks", title: "Benchmarks", summary: "Compare Hemocortex read and commit latency with SQLite, PostgreSQL, MySQL, MongoDB and SurrealDB, then explore group commit results.", body: benchmarks(results)? },
         Page { name: "progress", title: "Progress", summary: "Track application tests, durability checks and current limits.", body: progress() },
         Page { name: "blog", title: "Blog", summary: "Engineering notes and releases from the Hemocortex team.", body: blog(posts)? },
         Page { name: "brand", title: "Brand kit", summary: "Download Hemocortex logos, icons and wallpaper.", body: brand() }
