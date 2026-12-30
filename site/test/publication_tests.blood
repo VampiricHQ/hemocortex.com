@@ -1,0 +1,59 @@
+namespace hemosite
+
+test "the evidence chart uses pooled percentiles, not pair or pilot numbers" {
+    provide { std.sys.SystemFs } {
+        let data = measurements()?
+        assert data.len() == 24
+        assert ms(sample(data, false, true, 8, false)?.times[2]) == "20.322"
+        assert ms(sample(data, false, true, 8, true)?.times[2]) == "6.032"
+        assert ms(sample(data, true, true, 8, true)?.times[2]) == "4.575"
+        assert ms(sample(data, false, false, 1, true)?.times[2]) == "4.320"
+        let report = benchmarks(data)?
+        assert report.as_str().contains("4260 → 8")
+        assert report.as_str().contains("+0.306")
+        assert (try parse_summary("wrong header", false)) is .Err(_)
+    }
+}
+
+test "publications exclude drafts and unreferenced images and reuse an image across articles" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let dir = std.r#test.TempDir.new()?
+        defer dir.close_quiet()
+        let db = dir.join("blog.hcx")?
+        let dest = dir.join("output")?
+        seed(db)?
+        assert (try seed(db)) is .Err(_)
+        let bytes = std.sys.Fs.read("../public/brand/logo/icon-180.png")?
+        let id = std.enc.hex_str(std.crypto.sha256(bytes))
+        provide { hemocortex.Open(db) } {
+            let _ = sql"INSERT INTO studio_assets (id, name, mime, bytes) VALUES ($id, 'cover.png', 'image/png', $bytes)".exec()?
+            let _ = sql"INSERT INTO studio_assets (id, name, mime, bytes) VALUES ('unused', 'unused.png', 'image/png', $bytes)".exec()?
+            let _ = sql"UPDATE posts SET cover_id = $id, cover_alt = 'Light and shadow'".exec()?
+            let _ = sql"INSERT INTO posts (slug, day, category, title, summary, body)
+                VALUES ('a-draft', '2026-12-31', 'Note', 'Private', 'Private', 'Private')".exec()?
+            let edition = snapshot(dest)?
+            let entries = edition.entries
+            assert entries.len() == posts().len()
+            assert entries[0].cover_id == .Some(id.clone())
+            assert std.sys.Fs.list("$dest/media")?.len() == 1
+            assert std.sys.Fs.read("$dest/media/$id.png")? == bytes
+            let page = article(entries[0], edition.media.lookup(entries[0].slug) ?? fail std.NotFound {})?
+            assert page.as_str().contains("/media/$id.png") && page.as_str().contains("Light and shadow")
+        }
+    }
+}
+
+test "blog metadata is escaped and unsafe paths never become output" {
+    provide { std.sys.SystemFs } {
+        let story = Post { slug: "new-note", day: "2026-12-31", category: "Test", title: "A note", summary: "News",
+                           body: "<script>unsafe()</script>", position: 1 }
+        let rendered = article(story, .{})?
+        assert rendered.as_str().contains("&lt;script&gt;")
+        let data = measurements()?
+        let list = pages(Edition { entries: [story.clone()] }, data)?
+        let plan = vamp_web.static_pages(routes(list))?
+        assert plan[6].file == "blog/new-note/index.html"
+        story.slug = "../escape"
+        assert (try pages(Edition { entries: [story] }, data)) is .Err(_)
+    }
+}

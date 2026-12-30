@@ -1,0 +1,15 @@
+namespace hemosite.editor
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() == 2 && args[0] == "--add-post-images" {
+        provide { std.sys.SystemFs } { hemosite.migrate_images(args[1])? }
+        return 0
+    }
+    if args.len() != 1 {
+        std.sys.Stdio.eprintln("Supply a new .hcx path or --add-post-images and an existing closed .hcx path.")
+        return 2
+    }
+    provide { std.sys.SystemFs } { hemosite.seed(args[0])? }
+    0
+}

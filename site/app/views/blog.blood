@@ -1,0 +1,97 @@
+namespace hemosite
+
+priv fn posts() -> Vec<Post> {
+    [
+        Post {
+            slug: "group-commit", day: "2026-12-30", category: "Engineering", position: 1,
+            title: "Eight writes, one journal sync",
+            summary: "Sharing the cost of a durable commit cut the long waits for concurrent clients. What happened to single writes?",
+            body: "A write is only useful if we can find it again after a crash. In the previous implementation every write waited for its own journal sync and directory sync. Eight eligible writes meant sixteen waits on stable storage.\nThe new path gives each write its own frame, then shares one journal sync and one directory sync across the group. Acknowledgements still wait for the committed boundary to reach stable storage.\nWe compared 9ebb94a and 5f4d0c5 in six alternating pairs. With eight loopback clients sharing two CPUs and 4 GiB, p99 fell from 20.322 to 6.032 ms. Each build handled 6,144 replies. With a single embedded write, p99 rose from 4.014 to 4.320 ms. A lone writer has nobody to share the wait with.\nWe reopened every server trial. These checks exercise recovery after a process stops. Physical power loss remains untested.",
+            source: "https://github.com/VampiricHQ/hemocortex/tree/5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1/bench/commits/sync"
+        },
+        Post {
+            slug: "interrupted-writes", day: "2026-12-30", category: "Reliability", position: 2,
+            title: "What survived 16 server stops",
+            summary: "We kept an independent record of acknowledged transactions and compared it with the reopened store.",
+            body: "We repeatedly killed the process that owned the same database. A separate client recorded which three-statement transactions had received an acknowledgement. On every round a second owner was refused access.\nAll 48 acknowledged transactions survived. Twelve interrupted transactions left no partial rows. After the last stop we opened the database twice in embedded mode and got the same results.\nRecovery and latency are different questions. In a separate one-CPU, 1 GiB run of 102,400 writes, six lasted more than 100 ms. The slowest took 333.720 ms. We are keeping the engine experimental while we investigate these waits.",
+            source: "https://github.com/VampiricHQ/hemocortex/blob/9ebb94a675977b126dfebe9dba2d1261a72bbd5d/spec/write-reliability.md"
+        },
+        Post {
+            slug: "application-latency", day: "2026-12-30", category: "Benchmarks", position: 3,
+            title: "A faster insert in a real application",
+            summary: "An isolated insert dropped below one millisecond. We followed the same change through Coven and Fangmates.",
+            body: "Our insert benchmark starts with 102,400 indexed posts. A reader opens a snapshot between an insert and its commit. The writer must leave the old view intact. Across 192 observations per build, median writer time fell from 9.118 to 0.855 ms.\nAn HTTP request does more than insert a row. We ran eight one-minute samples in Coven and Fangmates at 20 actions a second. All 9,600 actions completed without retries, including 2,400 POST requests.\nFangmates’ embedded median POST fell from 3.32 to 2.34 ms. Coven’s embedded median improved from 3.16 to 2.82 ms, but its worst POST went from 13.79 to 51.80 ms. That spread is why we publish the slowest requests alongside the middle of the distribution.",
+            source: "https://github.com/VampiricHQ/vampiric.dev/tree/6bb4599a320f2be90259ebade3ae188dd3a653b0/benchmarks/database/results/durable-inserts-v1"
+        },
+        Post {
+            slug: "linux-preview", day: "2026-12-29", category: "Release", position: 1,
+            title: "Hemocortex v0.0.1 for Linux",
+            summary: "The first experimental release packages an embedded example, a standalone server and a verifier.",
+            body: "Start on a trusted Linux x86-64-v3 machine with glibc. The verifier checks the bundled binaries, records two likes, retries a duplicate and checks for one match. It then tries a join, an invalid reference, a rollback and recovery after a forced server exit.\nYou can move between embedded and server mode on the same closed store. Keep the journal and its companion directory together. The standalone server only listens on loopback and has no authentication. Use disposable data.\nThe release is an early compatibility milestone. Later commit benchmarks measure development builds. The downloaded binaries predate those optimizations and Vampiric Studio.",
+            source: "https://github.com/VampiricHQ/hemocortex/releases/tag/v0.0.1"
+        }
+    ]
+}
+
+priv fn listings(entries: [Post], limit: u64) -> html.Html fails { std.sys.IoError } {
+    let cards = Vec.new<html.Html>()
+    for post in entries {
+        if cards.len() >= limit { break }
+        let link = html.Url.parse_local("/blog/${post.slug}/") ?? fail std.sys.io(.Invalid, "post URL")
+        cards.push(html"""
+<a class="post" href="$link">
+<div class="metadata"><span>${post.category}</span><time datetime="${post.day}">${post.day}</time></div>
+<div><h3>${post.title}</h3><p>${post.summary}</p></div><span aria-hidden="true">→</span>
+</a>
+""")
+    }
+    if cards.is_empty() { return html"<p>No published posts yet.</p>" }
+    html.Html.concat(cards)
+}
+
+priv fn blog(entries: [Post]) -> html.Html fails { std.sys.IoError } {
+    let feed = listings(entries, entries.len())?
+    html"""
+<div class="wrap section"><p class="kicker">Hemocortex</p><h1>Blog<span>.</span></h1>
+<p class="lead">Release notes, experiments and the work behind the database.</p>$feed</div>
+"""
+}
+
+priv fn article(post: Post, media: ArticleMedia) -> html.Html fails { std.sys.IoError } {
+    let cover = html.Html.empty()
+    if media.cover is .Some(file) {
+        let src = html.Url.parse_local("/$file") ?? fail std.sys.io(.Invalid, "cover URL")
+        cover = html"""
+<img class="cover" src="$src" alt="${post.cover_alt}">
+"""
+    }
+    let images = Vec.new<html.Html>()
+    for image in media.gallery {
+        let src = html.Url.parse_local("/${image.path}") ?? fail std.sys.io(.Invalid, "gallery URL")
+        images.push(html"""
+<img src="$src" alt="${image.alt}" loading="lazy" decoding="async">
+""")
+    }
+    let gallery = if images.is_empty() { html.Html.empty() } else { html"""
+<div class="gallery">${html.Html.concat(images)}</div>
+""" }
+    let paragraphs = Vec.new<html.Html>()
+    for paragraph in post.body.lines() {
+        if !paragraph.trim().is_empty() { paragraphs.push(html"<p>$paragraph</p>") }
+    }
+    let link = html.Html.empty()
+    if !post.source.is_empty() {
+        if !post.source.starts_with("https://") { fail std.sys.io(.Invalid, "source must use HTTPS") }
+        let url = html.Url.parse(post.source) ?? fail std.sys.io(.Invalid, "source URL")
+        link = html"""
+<a href="$url">View source material ↗</a>
+"""
+    }
+    html"""
+<article class="wrap section prose article"><a href="/blog/">← All posts</a>
+<div class="metadata"><span>${post.category}</span><time datetime="${post.day}">${post.day}</time></div>
+<h1>${post.title}<span>.</span></h1>
+<p class="lead">${post.summary}</p>$cover${html.Html.concat(paragraphs)}$gallery
+<div class="actions">$link<a href="/progress/">Project progress →</a></div></article>
+"""
+}

@@ -1,0 +1,90 @@
+namespace hemosite
+
+@derive(sql.Row, Copy)
+priv struct ImageKey { id: i64 }
+
+@derive(sql.Row)
+priv struct ImageLink { asset_id: str, alt: str }
+
+@derive(sql.Row)
+priv struct StoredImage { mime: str, bytes: Vec<u8> }
+
+priv struct GalleryImage { path: str, alt: str }
+priv struct ArticleMedia { cover: Option<str> = .None, gallery: Vec<GalleryImage> = [] }
+
+priv fn add_post_images() needs { sql.Db } fails { sql.Error } {
+    let _ = sql"CREATE TABLE IF NOT EXISTS post_images (
+        id INTEGER PRIMARY KEY, post_slug TEXT NOT NULL REFERENCES posts(slug) ON DELETE CASCADE,
+        asset_id TEXT NOT NULL REFERENCES studio_assets(id), position INTEGER NOT NULL DEFAULT 0,
+        alt TEXT NOT NULL DEFAULT ''
+    )".exec()?
+    // Refuse an unrelated same-name table instead of silently treating it as a gallery.
+    let _ = sql"SELECT id FROM post_images WHERE post_slug = '' AND asset_id = '' AND alt = ''
+        ORDER BY position, id LIMIT 0".query_as<ImageKey>()?
+}
+
+/// Explicit, additive migration. Opening a missing path would create an
+/// empty journal, so check the existing file and companion directory first.
+pub fn migrate_images(path: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if !path.ends_with(".hcx") || std.sys.Fs.lstat(path)?.kind != .File ||
+       std.sys.Fs.lstat("$path.head")?.kind != .Dir {
+        fail std.sys.io(.Invalid, "expected an existing closed blog and its .head directory")
+    }
+    try {
+        provide { hemocortex.Open(path) } {
+            sql.tx_write(|mut tx: sql.Tx| -> () {
+                provide { sql.InTx(tx.id()) } {
+                    let _ = sql"SELECT slug FROM posts WHERE published = 1 ORDER BY cover_id LIMIT 0".query_as<PublishedSlug>()?
+                    add_post_images()?
+                }
+            })?
+        }
+    } catch { _ => fail std.sys.io(.Invalid, "check the blog schema and stop Studio before migrating") }
+}
+
+priv fn has_post_images() -> bool needs { sql.Db } fails { sql.Error } {
+    // Only a missing table is optional. Once present, any schema, read or
+    // relationship error must abort publication.
+    match (try sql"SELECT COUNT(*) FROM post_images WHERE 1 = 0".scalar<i64>()) {
+        .Ok(_) => true,
+        .Err(.NotFound) => false,
+        .Err(e) => fail e,
+    }
+}
+
+priv fn export_image(out: str, id: str, mut copied: Map<str, str>) -> str
+    needs { sql.Db, std.sys.Fs } fails { sql.Error, std.sys.IoError } {
+    if copied.lookup(id) is .Some(path) { return path }
+    let image = sql"SELECT mime, bytes FROM studio_assets WHERE id = $id".query_one<StoredImage>()?
+    let path = vamp_web.static_image(id, image.mime, image.bytes) ?? fail std.sys.io(.Invalid, "invalid post image")
+    if copied.is_empty() { std.sys.Fs.make_dir_all("$out/media")? }
+    std.sys.Fs.write("$out/$path", image.bytes)?
+    copied.insert(id.clone(), path.clone())
+    path
+}
+
+priv fn article_media(out: str, post: Post, gallery: bool, mut copied: Map<str, str>) -> ArticleMedia
+    needs { sql.Db, std.sys.Fs } fails { sql.Error, std.sys.IoError } {
+    let media = ArticleMedia {}
+    let seen = Map.new<str, u8>()
+    if post.cover_id is .Some(id) {
+        media.cover = .Some(export_image(out, id, mut copied)?)
+        seen.insert(id.clone(), 0)
+    }
+    if !gallery { return media }
+    let offset = 0i64
+    loop {
+        let keys = sql"SELECT id FROM post_images WHERE post_slug = ${post.slug}
+            ORDER BY position, id LIMIT 128 OFFSET $offset".query_as<ImageKey>()?
+        for key in keys {
+            let link = sql"SELECT asset_id, alt FROM post_images WHERE id = ${key.id}".query_one<ImageLink>()?
+            if seen.contains(link.asset_id) { continue }
+            let path = export_image(out, link.asset_id, mut copied)?
+            seen.insert(link.asset_id.clone(), 0)
+            media.gallery.push(GalleryImage { path, alt: link.alt.clone() })
+        }
+        if keys.len() < 128 { break }
+        offset += 128
+    }
+    media
+}

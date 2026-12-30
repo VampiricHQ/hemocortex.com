@@ -1,0 +1,118 @@
+namespace hemosite
+
+priv fn fixture_image(size: u64) -> str needs { sql.Db, std.sys.Fs } fails { sql.Error, std.sys.IoError } {
+    let bytes = std.sys.Fs.read("../public/brand/logo/icon-$size.png")?
+    let id = std.enc.hex_str(std.crypto.sha256(bytes))
+    let _ = sql"INSERT INTO studio_assets (id, name, mime, bytes)
+        VALUES ($id, '../never-use-this-filename.png', 'image/png', $bytes)".exec()?
+    id
+}
+
+test "a closed legacy edition gains image links without changing its posts or requiring a migration to read" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let dir = std.r#test.TempDir.new()?
+        defer dir.close_quiet()
+        let file = dir.join("legacy.hcx")?
+        assert (try migrate_images(file)) is .Err(_)
+        assert !std.sys.Fs.exists(file)?
+        let entries = index_posts(file, posts())?
+        provide { hemocortex.Open(file) } {
+            assert !has_post_images()?
+            let edition = snapshot(dir.path())?
+            assert edition.entries == entries
+            assert !has_post_images()?
+        }
+        migrate_images(file)?
+        migrate_images(file)?
+        provide { hemocortex.Open(file) } {
+            assert has_post_images()?
+            assert snapshot(dir.path())?.entries == entries
+            assert sql"SELECT count(*) FROM post_images".scalar<i64>()? == 0
+        }
+    }
+}
+
+test "only published links export, ordered by position and id with a shared cover copied once" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let dir = std.r#test.TempDir.new()?
+        defer dir.close_quiet()
+        let file = dir.join("articles.hcx")?
+        let dest = dir.join("output")?
+        seed(file)?
+        provide { hemocortex.Open(file) } {
+            let shared = fixture_image(16)?
+            let first = fixture_image(32)?
+            let last = fixture_image(48)?
+            let draft = fixture_image(180)?
+            let _ = fixture_image(512)?
+            let _ = sql"UPDATE posts SET published = 0 WHERE slug = 'linux-preview'".exec()?
+            let _ = sql"UPDATE posts SET cover_id = $shared, cover_alt = 'Shared cover' WHERE slug = 'group-commit'".exec()?
+            let _ = sql"INSERT INTO post_images (id, post_slug, asset_id, position, alt) VALUES
+                (1, 'group-commit', $shared, 0, 'Duplicate cover'),
+                (3, 'group-commit', $last, 1, 'Last image'),
+                (2, 'group-commit', $first, 1, 'First <image> & text'),
+                (4, 'group-commit', $first, 2, 'Later description'),
+                (5, 'interrupted-writes', $shared, 0, 'Other article'),
+                (6, 'linux-preview', $draft, 0, 'Unpublished')".exec()?
+            let edition = snapshot(dest)?
+            let files = std.sys.Fs.list("$dest/media")?
+            assert files.len() == 3 && !std.sys.Fs.exists("$dest/media/$draft.png")?
+            assert !std.sys.Fs.exists("$dest/never-use-this-filename.png")?
+            for id in [shared.clone(), first.clone(), last.clone()] {
+                assert std.enc.hex_str(std.crypto.sha256(std.sys.Fs.read("$dest/media/$id.png")?)) == id
+            }
+            let media = edition.media.lookup("group-commit") ?? fail std.NotFound {}
+            let view = article(edition.entries[0], media)?
+            let markup = view.as_str()
+            assert markup.count("/media/$shared.png") == 1 && markup.count("/media/$first.png") == 1
+            assert markup.contains("First &lt;image&gt; &amp; text") && !markup.contains("Later description")
+            assert !markup.contains("never-use") && !markup.contains("Unpublished") && !markup.contains("Duplicate cover")
+            assert media.gallery.len() == 2 && media.gallery[0].path == "media/$first.png"
+            assert media.gallery[1].path == "media/$last.png"
+            let other = edition.media.lookup("interrupted-writes") ?? fail std.NotFound {}
+            assert other.gallery.len() == 1 && other.gallery[0].path == "media/$shared.png"
+            assert other.gallery[0].alt == "Other article"
+            assert !edition.media.contains("linux-preview")
+            assert (try sql"DELETE FROM studio_assets WHERE id = $last".exec()) is .Err(_)
+            let _ = sql"DELETE FROM posts WHERE slug = 'group-commit'".exec()?
+            assert sql"SELECT count(*) FROM post_images".scalar<i64>()? == 2
+            assert sql"SELECT count(*) FROM studio_assets".scalar<i64>()? == 5
+        }
+    }
+}
+
+test "an invalid linked image stops the build without using a filename as a path" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let dir = std.r#test.TempDir.new()?
+        defer dir.close_quiet()
+        let file = dir.join("articles.hcx")?
+        seed(file)?
+        provide { hemocortex.Open(file) } {
+            let bytes = std.sys.Fs.read("../public/brand/logo/icon-16.png")?
+            let _ = sql"INSERT INTO studio_assets (id, name, mime, bytes)
+                VALUES ('bad-digest', '../unrelated.html', 'image/png', $bytes)".exec()?
+            let _ = sql"INSERT INTO post_images (post_slug, asset_id) VALUES ('group-commit', 'bad-digest')".exec()?
+            let dest = dir.join("output")?
+            let result: Option<Edition> = try snapshot(dest)
+            assert result is .None
+            assert !std.sys.Fs.exists(dir.join("unrelated.html")?)?
+        }
+    }
+}
+
+test "long articles are fetched individually even when their combined size exceeds one MiB" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let dir = std.r#test.TempDir.new()?
+        defer dir.close_quiet()
+        let file = dir.join("long.hcx")?
+        let body = ""
+        for _ in 0..750 { body.push("The quick brown fox jumps over the lazy dog.\n") }
+        let entries = Vec.new<Post>()
+        for i in 0..32 {
+            entries.push(Post { slug: "article-$i", day: "2026-12-31", category: "Test", position: i.to_i64(),
+                                title: "Test", summary: "Long article", body: body.clone() })
+        }
+        assert body.len() * entries.len() > 1_048_576
+        assert index_posts(file, entries, true)? == entries
+    }
+}

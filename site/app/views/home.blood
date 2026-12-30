@@ -1,0 +1,33 @@
+namespace hemosite
+
+priv fn home(posts: [Post], data: [Sample]) -> html.Html fails { std.sys.IoError } {
+    let a = sample(data, false, true, 8, false)?
+    let b = sample(data, false, true, 8, true)?
+    let before = ms(a.times[2])
+    let after = ms(b.times[2])
+    let recent = listings(posts, 3)?
+    html"""
+<section class="hero">
+<video poster="/brand/wallpaper/scene.webp" data-src="/brand/wallpaper/scene.mp4" width="1672" height="940" preload="none" muted playsinline loop aria-hidden="true"></video>
+<div class="wrap">
+<div class="status"><i></i>Development preview <a href="https://github.com/VampiricHQ/hemocortex/releases/tag/v0.0.1">v0.0.1</a></div>
+<h1>Hemocortex<span>.</span></h1>
+<p>An open-source relational database written in <strong>Blood</strong>. Embed it in your app or run it as a standalone server.</p>
+<div class="actions"><a class="button primary" href="/docs/">Get started <span>→</span></a><a class="button" href="/benchmarks/">View benchmarks</a></div>
+<button class="motion" type="button" hidden>Play animation</button>
+</div>
+</section>
+<div class="wrap">
+<section class="feature">
+<div><p class="kicker">Latest benchmark</p><h2>Sharing durable writes</h2>
+<p>Eight clients can now share a sync to disk. In our two-CPU test, replies taking longer than 10 ms fell from 4,260 to 8 out of 6,144.</p>
+<a href="/benchmarks/">Compare all workloads →</a></div>
+<figure class="panel chart"><figcaption>Server reply time <span>p99 · 8 clients</span></figcaption>
+<div class="bar"><span>Before</span><meter min="0" max="$before" value="$before">$before ms</meter><b>$before ms</b></div>
+<div class="bar"><span>After</span><meter min="0" max="$before" value="$after">$after ms</meter><b>$after ms</b></div>
+<p class="note">2 CPUs · 4 GiB · Lower is better</p></figure>
+</section>
+<section class="section lined"><div class="spread"><h2>From the blog</h2><a href="/blog/">All posts →</a></div>$recent</section>
+</div>
+"""
+}

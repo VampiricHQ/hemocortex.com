@@ -6,3 +6,11 @@
 .env.*
 .dev.vars*
 node_modules/
+
+/site/dist/
+/site/tmp/
+/site/.blood/
+
+*.hcx
+*.hcx.head/
+/site/content/

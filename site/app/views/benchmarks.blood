@@ -1,0 +1,70 @@
+namespace hemosite
+
+priv fn table(data: [Sample], small: bool, metric: u64, key: str) -> html.Html fails { std.sys.IoError } {
+    let body = Vec.new<html.Html>()
+    for server in [false, true] {
+        for width in [1u64, 2u64, 4u64, 8u64] {
+            if server && width != 1 && width != 8 { continue }
+            let before = sample(data, small, server, width, false)?
+            let after = sample(data, small, server, width, true)?
+            let a = before.times[metric]
+            let b = after.times[metric]
+            let change = if b > a { "higher" } else { "lower" }
+            let mode = if server { "Server" } else { "Embedded" }
+            let noun = if server { if width == 1 { "client" } else { "clients" } } else { if width == 1 { "write" } else { "writes" } }
+            let count = if server && width == 8 { "6,144" } else { "768" }
+            let difference = if b > a { "+${ms(b - a)}" } else { "−${ms(a - b)}" }
+            body.push(html"""
+<tr><th scope="row">$mode <small>$width $noun</small></th>
+<td>${ms(a)}</td><td>${ms(b)}</td><td class="$change">$difference</td>
+<td>${before.slow} → ${after.slow}</td><td>$count</td></tr>
+""")
+        }
+    }
+    let profile = if small { "small" } else { "large" }
+    html"""
+<div class="results $profile $key" role="region" aria-label="Latency comparison" tabindex="0">
+<table>
+<thead><tr><th scope="col">Workload</th><th scope="col">Before (ms)</th><th scope="col">After (ms)</th>
+<th scope="col">Change (ms)</th><th scope="col">Over 10 ms</th><th scope="col">Samples per build</th></tr></thead>
+<tbody>${html.Html.concat(body)}</tbody></table></div>
+"""
+}
+
+priv fn benchmarks(data: [Sample]) -> html.Html fails { std.sys.IoError } {
+    let tables = Vec.new<html.Html>()
+    let keys = ["p50", "p95", "p99", "max"]
+    for small in [false, true] {
+        for i in 0..keys.len() { tables.push(table(data, small, i, keys[i])?) }
+    }
+    html"""
+<div class="wrap section">
+<p class="kicker">Group commit · 30 Dec 2026</p>
+<h1>Benchmarks<span>.</span></h1>
+<p class="lead">How long does a durable write take? Compare the same workload before and after grouping commits. Lower times are better.</p>
+<div class="panel experiment">
+<div class="choices">
+<fieldset><legend>Container limit</legend>
+<input type="radio" id="large" name="profile" checked><label for="large">2 CPUs · 4 GiB</label>
+<input type="radio" id="small" name="profile"><label for="small">1 CPU · 1 GiB</label></fieldset>
+<fieldset><legend>Latency</legend>
+<input type="radio" id="p50" name="metric"><label for="p50">Median</label>
+<input type="radio" id="p95" name="metric"><label for="p95">p95</label>
+<input type="radio" id="p99" name="metric" checked><label for="p99">p99</label>
+<input type="radio" id="max" name="metric"><label for="max">Max</label></fieldset>
+</div>
+${html.Html.concat(tables)}
+<p class="note">Embedded times cover a whole batch. Server times cover one client reply. The last two columns count observations across the entire distribution.</p>
+</div>
+<div class="columns">
+<section><h2>Reading the results</h2>
+<p>The 99th percentile, or p99, is the time at or below which 99% of observations finish. The maximum shows the single slowest observation.</p>
+<p>At eight clients on two CPUs, replies over 10 ms fell from 4,260 to 8. The benefit depends on concurrent work. A single embedded write on the same profile saw p99 rise from 4.014 to 4.320 ms.</p>
+<a href="/blog/">Read the engineering blog →</a></section>
+<section><h2>How we measured</h2>
+<p>Six alternating pairs of builds per profile on a shared Linux host with Btrfs. Docker capped CPU and memory with swap disabled. Clients waited for each reply before issuing another request.</p>
+<p>We pooled the raw observations from all six pairs. Every server trial was reopened and verified. These measurements describe latency on this host. They do not establish throughput or service guarantees.</p>
+<p><a href="https://github.com/VampiricHQ/hemocortex/tree/5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1/bench/commits/sync">Method and raw runs</a> · <a href="/evidence/confirm.csv" download>2 CPU CSV</a> · <a href="/evidence/small.csv" download>1 CPU CSV</a></p></section>
+</div></div>
+"""
+}

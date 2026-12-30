@@ -1,0 +1,13 @@
+Package {
+    name: "hemosite"
+    version: "0.0.1"
+    entry: "hemosite.main"
+    caps: [.Clock, .Env, .Fs, .Stdio, .Net]
+    deps: [
+        Dep { name: "hemocortex", source: .Git { url: "https://github.com/VampiricHQ/hemocortex.git", rev: "5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1", path: "engine" }, caps: [.Clock, .Fs] },
+        Dep { name: "hc_client", source: .Git { url: "https://github.com/VampiricHQ/hemocortex.git", rev: "5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1", path: "client" }, caps: [.Clock, .Net] },
+        Dep { name: "sql", source: .Blood, caps: [.Clock] },
+        Dep { name: "html", source: .Blood },
+        Dep { name: "vamp_web", caps: [] }
+    ]
+}

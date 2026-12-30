@@ -1,0 +1,12 @@
+namespace hemosite.site
+
+// vamp:static directory
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() != 1 {
+        std.sys.Stdio.eprintln("Use vamp build --release to export the website.")
+        return 2
+    }
+    provide { std.sys.SystemFs } { hemosite.export_site(args[0])? }
+    0
+}

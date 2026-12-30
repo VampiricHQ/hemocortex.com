@@ -1,0 +1,82 @@
+namespace hemosite
+
+priv fn docs() -> html.Html {
+    html"""
+<div class="wrap section docs">
+<nav aria-label="Documentation"><p class="kicker">Documentation</p>
+<a href="#quickstart">Quickstart</a><a href="#server">Standalone server</a><a href="#studio">Vampiric Studio</a>
+<a href="#sql">SQL support</a><a href="#storage">Storage and recovery</a><a href="#examples">Example apps</a></nav>
+<article class="prose">
+<h1>Run Hemocortex<span>.</span></h1>
+<p class="lead">Use one database file directly in a Blood app or let a local server own it and connect several clients.</p>
+<section id="quickstart"><h2>Quickstart</h2>
+<p>Use a trusted Linux machine and disposable data. The experimental <a href="https://github.com/VampiricHQ/hemocortex/releases/tag/v0.0.1">v0.0.1 binaries</a> require x86-64-v3 and glibc. Follow the <a href="https://github.com/VampiricHQ/hemocortex/blob/v0.0.1/releases/0.0.1/QUICKSTART.md">download and verification guide</a> for that release.</p>
+<p>To build the development version from source, install Blood 0.0.24 and run these commands in a fresh checkout.</p>
+<pre><code>git clone https://github.com/VampiricHQ/hemocortex.git
+cd hemocortex
+mkdir -p tmp
+blood build hc_example.main --release -o tmp/hc_example
+blood build hc_server.main --release -o tmp/hc_server</code></pre>
+<h3>Make a match</h3>
+<p>The first command records one like. The second adds a reciprocal like. The third reopens the file and should report two likes and one match.</p>
+<pre><code>tmp/hc_example tmp/demo.hcx init
+tmp/hc_example tmp/demo.hcx reply
+tmp/hc_example tmp/demo.hcx read</code></pre>
+</section>
+<section id="server"><h2>Standalone server</h2>
+<p>Once the embedded example exits, open the same file in the server. Port zero asks the OS for an available port.</p>
+<pre><code>tmp/hc_server tmp/demo.hcx 0</code></pre>
+<p>Wait for the printed loopback address. Connect with a <a href="https://github.com/VampiricHQ/hemocortex/tree/main/examples">Hemocortex client</a>. Press Ctrl+C to stop the server before reopening the file directly.</p>
+<aside>The server has no authentication. Any local client with access to its port can execute SQL. Keep it on a trusted machine.</aside></section>
+<section id="studio"><h2>Vampiric Studio</h2>
+<p>Download <a href="https://github.com/VampiricHQ/cli/releases/latest">Vamp CLI v0.0.3</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once, including when upgrading from 0.0.2. Put <code>~/.local/bin</code> on your PATH.</p>
+<p>From your project, open the local table editor and JSON API with one command.</p>
+<pre><code>vamp db studio</code></pre>
+<p>Keep the terminal open. Studio uses your project’s configured Hemocortex target or opens <code>tmp/development.hcx</code>. Select a table to browse and edit rows. Open <strong>Connect</strong> for the native address and API details. Keep the private browser URL and API key local.</p>
+<p>To choose a different closed file, use the first command below. To share a running server, use the second with the actual port.</p>
+<pre><code>vamp db studio --database tmp/stories.hcx
+vamp db studio --database hc://127.0.0.1:4949</code></pre>
+<p>Studio requires a matching engine with <code>SHOW COLUMNS</code>. The v0.0.1 release predates Studio. The standalone database runs independently.</p></section>
+<section id="sql"><h2>SQL support</h2>
+<p>Hemocortex parses its own SQL dialect. Use the Blood session API for transactions, bound values and savepoints. PostgreSQL clients and database files are incompatible.</p>
+<pre><code>CREATE TABLE notes (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
+INSERT INTO notes (id, title) VALUES (1, 'First light');
+SELECT id, title FROM notes ORDER BY id;</code></pre>
+<p>Each statement runs separately. The engine supports joins, constraints, indexes, grouped aggregates, conflict handling and writes with <code>RETURNING</code>. Subqueries, common table expressions and window functions remain outside this subset. See the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/sql.md">SQL reference</a>.</p></section>
+<section id="storage"><h2>Storage and recovery</h2>
+<p>Keep the file and its entire sibling <code>.hcx.head</code> directory together on a filesystem that supports durable directory sync. Close the owner before copying. Test recovery on a disposable copy and consult the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/support.md">format and recovery guide</a> before upgrading.</p></section>
+<section id="examples"><h2>Example apps</h2>
+<p>Try <a href="https://github.com/VampiricHQ/nightwire#run-locally">Nightwire</a>, <a href="https://github.com/VampiricHQ/coven#run-locally">Coven</a> or <a href="https://github.com/VampiricHQ/fangmates#run-locally">Fangmates</a>. The <a href="https://github.com/VampiricHQ/vamp_hemocortex">Vampiric adapter</a> connects Blood projects to the engine.</p></section>
+</article></div>
+"""
+}
+
+priv fn progress() -> html.Html {
+    html"""
+<div class="wrap section">
+<p class="kicker">Engineering history</p>
+<h1>Progress<span>.</span></h1>
+<p class="lead">From the first Linux preview to concurrent durable writes. Each milestone links to its own workload and evidence.</p>
+<ol class="timeline">
+<li><time datetime="2026-12-30">30 Dec 2026</time><div><h2>Group commit</h2>
+<p>Eight eligible writes now share one journal sync and one directory sync. On two CPUs, the p99 latency of a batch of eight fell from 24.204 to 4.342 ms. Individual writes saw a small regression.</p>
+<a href="/benchmarks/">Explore the comparison →</a></div></li>
+<li><time datetime="2026-12-30">30 Dec 2026</time><div><h2>Long waits and interrupted writes</h2>
+<p>With 40 writers, 20 of 12,800 observations exceeded 10 ms, down from 116. In a separate one-CPU run, six writes still took over 100 ms.</p>
+<a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/write-reliability.md">What survived a restart →</a></div></li>
+<li><time datetime="2026-12-30">30 Dec 2026</time><div><h2>Durable inserts</h2>
+<p>With a reader holding a snapshot, median insert time fell from 9.118 to 0.855 ms across 192 samples per build. Longer application runs still showed occasional slow responses.</p>
+<a href="https://github.com/VampiricHQ/vampiric.dev/tree/main/benchmarks/database/results/durable-inserts-v1">From inserts to HTTP requests →</a></div></li>
+<li><time datetime="2026-12-30">30 Dec 2026</time><div><h2>Deferred page work</h2>
+<p>Four short bursts originally produced 43 HTTP 503 responses. After changes to snapshot and page handling, four five-second traces completed 400 of 400 actions without retries. Longer four-slot checks still missed requests.</p>
+<a href="https://github.com/VampiricHQ/vampiric.dev/tree/d3955694e7fad6bae2a774789944b19133d16c63/benchmarks/database/results/deferred-pages-v1">Read the burst results →</a></div></li>
+<li><time datetime="2026-12-30">30 Dec 2026</time><div><h2>Three applications, six configurations</h2>
+<p>All 18 browser journeys and 18 crash checks passed. No scored comparison windows were completed, so SQLite remained the default.</p>
+<a href="https://github.com/VampiricHQ/hemocortex/blob/main/releases/candidates/bc7a0a4/decision.md">Read the qualification decision →</a></div></li>
+<li><time datetime="2026-12-29">29 Dec 2026</time><div><h2>Linux preview v0.0.1</h2>
+<p>The first experimental binaries shipped with a verifier, an embedded example and a standalone server.</p>
+<a href="https://github.com/VampiricHQ/hemocortex/releases/tag/v0.0.1">Release notes →</a></div></li>
+</ol>
+</div>
+"""
+}

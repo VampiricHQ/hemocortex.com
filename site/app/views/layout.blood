@@ -1,0 +1,68 @@
+namespace hemosite
+
+priv fn nav_link(name: str, current: str, text: str) -> html.Html fails { std.sys.IoError } {
+    let url = html.Url.parse_local("/$name/") ?? fail std.sys.io(.Invalid, "menu URL")
+    if current == name || current.starts_with("$name/") {
+        return html"""
+<a href="$url" aria-current="page">$text</a>
+"""
+    }
+    html"""
+<a href="$url">$text</a>
+"""
+}
+
+priv fn layout(page: Page, css: html.Url, canonical: str) -> html.Html fails { std.sys.IoError } {
+    let title = if page.name == "home" { "Hemocortex — A relational database written in Blood" } else { "${page.title} · Hemocortex" }
+    let url = html.Url.parse(canonical) ?? fail std.sys.io(.Invalid, "canonical URL")
+    let motion = if page.name == "home" || page.name == "brand" { html"""
+<script defer src="/motion.js"></script>
+""" } else { html.Html.empty() }
+    let menu = html.Html.concat([
+        nav_link("docs", page.name, "Docs")?, nav_link("benchmarks", page.name, "Benchmarks")?,
+        nav_link("progress", page.name, "Progress")?, nav_link("blog", page.name, "Blog")?,
+        nav_link("brand", page.name, "Brand kit")?
+    ])
+    html"""
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="generator" content="Vampiric Web">
+<title>$title</title>
+<meta name="description" content="${page.summary}">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="${page.summary}">
+<meta property="og:image" content="https://hemocortex.com/brand/wallpaper/scene.webp">
+<meta property="og:url" content="$canonical">
+<link rel="canonical" href="$url">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/logo/icon-180.png">
+<link rel="stylesheet" href="$css">
+$motion
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast">
+<a class="wordmark" href="/"><img src="/brand/logo/logo.svg" data-animated="/brand/logo/logo-animated.svg" width="572" height="128" alt="Hemocortex home"></a>
+<nav aria-label="Main navigation">$menu</nav>
+<a class="github" href="https://github.com/VampiricHQ/hemocortex"><img src="/icons/github.svg" alt="">GitHub</a>
+</div></header>
+<main id="main">${page.body}</main>
+<footer><div class="wrap">
+<div class="spread">
+<a class="wordmark" href="/"><img src="/brand/logo/logo.svg" width="572" height="128" alt="Hemocortex home"></a>
+<nav aria-label="Resources"><a href="https://github.com/VampiricHQ/hemocortex/blob/main/ROADMAP.md">Roadmap</a>
+<a href="https://github.com/VampiricHQ/vamp_hemocortex">Vampiric adapter</a>
+<a href="https://github.com/VampiricHQ/hemocortex/blob/main/LICENSE">MIT license</a>
+<a href="/icons/NOTICES.txt">Icon licenses</a></nav>
+</div>
+<div class="spread legal"><div><a href="https://vampiric.tech/">Built by the Vampiric team.</a> Vampiric is a division of Voxel North Technologies Inc.</div>
+<a href="https://github.com/VampiricHQ/web">Generated with Vampiric Web</a></div>
+</div></footer>
+</body>
+</html>
+"""
+}

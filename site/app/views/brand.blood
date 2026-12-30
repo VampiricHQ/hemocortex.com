@@ -1,0 +1,63 @@
+namespace hemosite
+priv fn brand() -> html.Html {
+    html"""
+<div class="wrap section">
+<div class="spread"><h1>Brand kit<span>.</span></h1><button class="motion" type="button" hidden>Play animation</button></div>
+    <div class="identity">
+      <section>
+        <div class="sample">
+          <img src="/brand/logo/logo.svg" data-animated="/brand/logo/logo-animated.svg" alt="Hemocortex" width="572" height="128">
+        </div>
+        <h2>Logo</h2>
+        <div class="files">
+          <a href="/brand/logo/logo.svg" download aria-label="Download logo SVG">SVG</a>
+          <a href="/brand/logo/logo.png" download aria-label="Download logo PNG">PNG</a>
+          <a href="/brand/logo/logo-animated.svg" download aria-label="Download animated logo SVG">Animated SVG</a>
+          <a href="/brand/logo/logo-on-light.svg" download>SVG for light backgrounds</a>
+        </div>
+      </section>
+      <section>
+        <div class="sample">
+          <img src="/brand/logo/mark.svg" data-animated="/brand/logo/mark-animated.svg" alt="A pink blood drop enclosing three lilac database layers" width="128" height="128">
+        </div>
+        <h2>Mark</h2>
+        <div class="files">
+          <a href="/brand/logo/mark.svg" download aria-label="Download mark SVG">SVG</a>
+          <a href="/brand/logo/mark.png" download aria-label="Download mark PNG">PNG</a>
+          <a href="/brand/logo/mark-animated.svg" download aria-label="Download animated mark SVG">Animated SVG</a>
+        </div>
+      </section>
+      <section>
+        <div class="sample">
+          <img src="/brand/logo/icon.svg" data-animated="/brand/logo/icon-animated.svg" alt="Hemocortex on a Night tile" width="128" height="128">
+        </div>
+        <h2>App icon</h2>
+        <div class="files">
+          <a href="/brand/logo/icon.svg" download aria-label="Download app icon SVG">SVG</a>
+          <a href="/brand/logo/icon.png" download aria-label="Download app icon PNG">PNG</a>
+          <a href="/brand/logo/icon-animated.svg" download aria-label="Download animated app icon SVG">Animated SVG</a>
+          <a href="/favicon.ico" download>Favicon (ICO)</a>
+        </div>
+      </section>
+    </div>
+    <section class="wallpaper">
+      <video poster="/brand/wallpaper/scene.webp" data-src="/brand/wallpaper/scene.mp4" width="1672" height="940"
+             preload="none" muted playsinline loop aria-label="Bats fly over a moonlit archive reflected in a lake."></video>
+      <div>
+        <h2>The Archive</h2>
+        <p>Wallpaper · 12-second silent loop</p>
+        <h3>Desktop · 3840 × 2160</h3>
+        <div class="files">
+          <a href="/brand/wallpaper/archive.png" download aria-label="Desktop PNG · 6.8 MB"><img src="/icons/download.svg" alt="">PNG · 6.8 MB</a>
+          <a href="/brand/wallpaper/archive.mp4" download aria-label="Desktop MP4 · 4.4 MB"><img src="/icons/download.svg" alt="">MP4 · 4.4 MB</a>
+        </div>
+        <h3>Phone · 2160 × 3840</h3>
+        <div class="files">
+          <a href="/brand/wallpaper/archive-portrait.png" download aria-label="Phone PNG · 6.8 MB"><img src="/icons/download.svg" alt="">PNG · 6.8 MB</a>
+          <a href="/brand/wallpaper/archive-portrait.mp4" download aria-label="Phone MP4 · 4.5 MB"><img src="/icons/download.svg" alt="">MP4 · 4.5 MB</a>
+        </div>
+      </div>
+    </section>
+</div>
+"""
+}

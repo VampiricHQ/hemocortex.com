@@ -1,0 +1,36 @@
+namespace hemosite
+
+priv fn fixture_post(slug: str, day: str, position: i64) -> Post {
+    Post {
+        slug: slug.clone(), day: day.clone(), category: "Research", position,
+        title: "Mira’s query", summary: "Sol's $$1 — '; DELETE FROM posts; --",
+    }
+}
+
+test "the editorial index round trips bound text and orders dates, positions and ties" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let old = fixture_post("last", "2025-12-31", 1)
+        let beta = fixture_post("beta", "2026-01-01", 2)
+        let alpha = fixture_post("alpha", "2026-01-01", 2)
+        let lead = fixture_post("lead", "2026-01-01", 1)
+        let indexed = journal([old.clone(), beta.clone(), alpha.clone(), lead.clone()])?
+        assert indexed == [lead, alpha, beta, old]
+    }
+}
+
+test "the build cleans up its embedded journal on success and duplicate slug failure" {
+    provide { std.sys.SystemEnv, std.sys.SystemFs } {
+        let root = std.r#test.TempDir.new()?
+        defer root.close_quiet()
+        provide { std.sys.Env.Test } {
+            std.sys.Env.Test.set("TMPDIR", root.path())
+            let first = fixture_post("history", "2026-01-01", 1)
+            let second = fixture_post("history", "2026-02-02", 2)
+            assert (try journal([first.clone(), second])) is .Err(std.sys.IoError { kind: .Invalid, .. })
+            assert std.sys.Fs.list(root.path())?.is_empty()
+            assert journal([first.clone()])? == [first]
+            assert journal([])?.is_empty()
+            assert std.sys.Fs.list(root.path())?.is_empty()
+        }
+    }
+}
