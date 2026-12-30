@@ -1,0 +1,6 @@
+Package {
+    name: "archive"
+    version: "0.0.1"
+    entry: "archive.main"
+    caps: [.Stdio]
+}

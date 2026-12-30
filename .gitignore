@@ -1,5 +1,7 @@
 .cloudflare/
 .wrangler/
+.idea/
+/dist/
 .env
 .env.*
 .dev.vars*

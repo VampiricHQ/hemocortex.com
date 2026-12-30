@@ -1,0 +1,20 @@
+namespace archive
+
+test "a truncated plate cannot produce a partial wallpaper" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("short")
+        assert main() == 2
+        assert std.sys.Stdio.Capture.stdout_bytes().is_empty()
+    }
+}
+
+test "motion starts immediately and a full period reproduces the first frame" {
+    let first = std.bytes.Bytes.zeroed(SIZE)
+    let next = std.bytes.Bytes.zeroed(SIZE)
+    let repeat = std.bytes.Bytes.zeroed(SIZE)
+    animate(mut first, 0.0)
+    animate(mut next, 1.0 / FRAMES.to_f64())
+    animate(mut repeat, 1.0)
+    assert std.bytes.common_prefix_len(first.view_of(), next.view_of()) < SIZE
+    assert std.bytes.common_prefix_len(first.view_of(), repeat.view_of()) == SIZE
+}

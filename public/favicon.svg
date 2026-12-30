@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48">
-  <path fill="#a32138" fill-rule="evenodd" d="M20 0C17 9 2 20 2 30a18 18 0 0036 0C38 20 23 9 20 0ZM7 25l13-5 13 5-13 5zm0 4 13 5 13-5v3l-13 5-13-5zm1 7 12 5 12-5v2l-12 5-12-5z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img">
+<title>Hemocortex</title>
+<path fill="#FF79C6" d="M64 2C53 23 13 52 13 78a51 49 0 0 0 102 0C115 52 75 23 64 2Z"/>
+<path fill="#282A36" d="M32 60a32 12 0 0 0 64 0a32 12 0 0 0 -64 0ZM32 72Q64 88 96 72V80C96 96 32 96 32 80ZM32 92Q64 108 96 92V100C96 116 32 116 32 100Z"/>
 </svg>

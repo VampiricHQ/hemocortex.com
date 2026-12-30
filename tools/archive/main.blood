@@ -1,0 +1,198 @@
+namespace archive
+
+// Coordinates are on the original RGB24 pixel grid of plate.png.
+priv const WIDTH: u64 = 1672
+priv const HEIGHT: u64 = 941
+priv const SIZE: u64 = WIDTH * HEIGHT * 3
+priv const FRAMES: u64 = 288
+
+@derive(Copy)
+priv struct RGB { r: u8, g: u8, b: u8 }
+
+priv fn sine(turns: f64) -> f64 { std.f64.sin(turns * 6.283185307179586) }
+priv fn round(n: f64) -> i64 { std.f64.round(n).to_i64() }
+priv fn square(n: f64) -> f64 { n * n }
+
+priv fn pixel(mut frame: std.bytes.Bytes, x: i64, y: i64, c: RGB, opacity: f64) {
+    if x < 0 || y < 0 || x >= WIDTH.to_i64() || y >= HEIGHT.to_i64() { return }
+    let p = (y.to_u64() * WIDTH + x.to_u64()) * 3
+    let a = round(256.0 * opacity.clamp(0.0, 1.0)).to_u64()
+    let r = (frame.byte(p).to_u64() * (256 - a) + c.r.to_u64() * a) / 256
+    let g = (frame.byte(p+1).to_u64() * (256 - a) + c.g.to_u64() * a) / 256
+    let b = (frame.byte(p+2).to_u64() * (256 - a) + c.b.to_u64() * a) / 256
+    frame.set(p, r.to_u8())
+    frame.set(p+1, g.to_u8())
+    frame.set(p+2, b.to_u8())
+}
+
+// Replace the two printed silhouettes with flying sprites. Exposed moon
+// pixels come from the softly mottled band just above each silhouette.
+priv fn moon(mut sky: std.bytes.Bytes, x: u64, y: u64) {
+    for row in 0..31 {
+        for col in 0..67 {
+            let dx = col.to_i64() - 33
+            let dy = row.to_i64() - 15
+            let k = ((y + row - 15) * WIDTH + x + col - 33) * 3 - 31 * WIDTH * 3
+            let c = RGB { r: sky.byte(k), g: sky.byte(k+1), b: sky.byte(k+2) }
+            let edge = (33.0 - dx.to_f64().abs()).min(15.0 - dy.to_f64().abs())
+            pixel(mut sky, x.to_i64() + dx, y.to_i64() + dy, c, edge / 4.0)
+        }
+    }
+}
+
+// The wrist and outer fingers travel out of phase. Project the membrane
+// onto two-pixel columns, with the inside wing tucked into each turn.
+priv fn bat(mut frame: std.bytes.Bytes, x: i64, y: i64, size: f64, beat: f64, roll: f64) {
+    let ink = RGB { r: 21, g: 13, b: 45 }
+    let wrist = sine(beat)
+    let fingers = sine(beat - 0.11)
+    for sign in [-1i64, 1] {
+        let bank = sign.to_f64() * roll
+        let width = round(size * (0.98 + 0.08 * wrist - 0.23 * bank))
+        for i in 0..width.to_u64() {
+            let u = i.to_f64() / (width - 1).to_f64()
+            let arm = ((u - 0.14) / 0.43).clamp(0.0, 1.0)
+            let tip = (1.0 - u).min(0.43) / 0.43
+            let bend = bank * u * 0.44 - arm * (0.29 + 0.24 * wrist)
+                + (1.0 - tip) * (0.18 - 0.26 * fingers) - 0.06 * sine(tip * 0.5)
+            let lobe = square(sine(u * 1.5))
+            let depth = (0.27 + 0.11 * lobe) * (1.2 * tip).min(1.0)
+            let top = if i == 0 { -1 } else if i == 1 { -2 } else { round(size * bend) }
+            let bottom = if i == 0 { 4 } else if i <= 2 { 3 } else { round(size * (bend + depth)) }
+            for j in 0..(bottom - top + 1).to_u64() {
+                let row = y + 2 * (top + j.to_i64())
+                let col = x + sign * i.to_i64() * 2
+                for k in 0..2 {
+                    pixel(mut frame, col, row + k.to_i64(), ink, 1.0)
+                    pixel(mut frame, col + sign, row + k.to_i64(), ink, 1.0)
+                }
+            }
+        }
+    }
+}
+
+priv fn flight(mut frame: std.bytes.Bytes, t: f64) {
+    for i in 0..2 {
+        let d = i.to_f64()
+        let phase = t + 0.028 * d
+        let flap = (28.0 + 3.0 * d) * t + 0.04 - 0.025 * d - 0.31 * sine(t * 4.0)
+        let turn = sine(phase)
+        let near = sine(phase + 0.25)
+        let x = 1023.0 - (342.0 - 37.0 * d) * turn + 72.0 * square(turn)
+        let y = 131.0 + 46.0 * near + 48.0 * d + 30.0 * sine(t * 3.0)
+        let size = 10.0 + 2.0 * near + d
+        bat(mut frame, round(x), round(y + 1.7 * sine(flap)), size, flap, 0.83 * turn)
+    }
+}
+
+priv fn glow(mut frame: std.bytes.Bytes, x: i64, y: i64, radius: i64, color: RGB, level: f64) {
+    let span = (2 * radius + 1).to_u64()
+    for j in 0..span {
+        let v = j.to_i64() - radius
+        for i in 0..span {
+            let u = i.to_i64() - radius
+            let fade = 1.0 - (u * u + v * v).to_f64() / (radius * radius).to_f64()
+            if fade > 0.0 { pixel(mut frame, x + u, y + v, color, level * square(fade)) }
+        }
+    }
+}
+
+priv fn lights(mut frame: std.bytes.Bytes, t: f64) {
+    let pink = RGB { r: 255, g: 78, b: 170 }
+    let blush = RGB { r: 255, g: 204, b: 204 }
+    // The gate glows once for each pair of pulses in the stained glass.
+    let heart = square(sine(3.0 * t))
+    let pulse = heart * (0.6 + 0.4 * sine(12.0 * t - 0.12))
+    glow(mut frame, 1206, 461, 62, pink, 0.42 * pulse)
+    glow(mut frame, 1206, 464, 20, blush, 0.75 * pulse)
+    glow(mut frame, 1206, 608, 48, pink, 0.24 * heart)
+    for i in 0..7 {
+        let x = 198 + i.to_i64() * 107
+        let y = 631 - i.to_i64() * 2
+        let spark = sine(5.0 * t - 0.18 * i.to_f64())
+        glow(mut frame, x, y, 17, pink, 0.19 + 0.15 * spark)
+    }
+}
+
+// Build short, travelling pixel highlights in each lantern's reflection.
+// The longer and more brightly lit ripples sit nearest the viewer.
+priv fn lake(mut frame: std.bytes.Bytes, t: f64) {
+    let pink = RGB { r: 255, g: 121, b: 198 }
+    let gold = RGB { r: 255, g: 202, b: 167 }
+    for x in [253i64, 310, 414, 521, 630, 728, 883, 956, 1010, 1116, 1205, 1277, 1322, 1382] {
+        let strong = x == 1205 || x == 883
+        for i in 0..26 {
+            let seed = x.to_u64() * 71 + i * 547
+            let angle = t * (4 + seed % 5).to_f64() + (seed % 419).to_f64() / 419.0
+            let amount = square(0.5 + 0.5 * sine(angle))
+            let depth = (seed % 147).to_f64() / 147.0
+            let drift = (seed % 43).to_f64() - 21.0 + 7.0 * sine(angle - 0.18)
+            let width = if strong { 1.65 } else { 0.72 }
+            let reach = round((3.0 + depth * 9.0) * amount * width)
+            if reach == 0 { continue }
+            let cx = x + round(drift * width)
+            let y = 763 + round(depth * (if x > 1270 { 90.0 } else { 150.0 }))
+            let color = if strong && i % 2 == 0 { gold } else { pink }
+            for j in 0..(2 * reach).to_u64() {
+                pixel(mut frame, cx + j.to_i64() - reach, y, color, 0.51 * amount)
+                pixel(mut frame, cx + j.to_i64() - reach, y + 1, color, 0.32 * amount)
+            }
+        }
+    }
+}
+
+@derive(Copy)
+priv struct Star { x: i64, y: i64 }
+
+priv fn stars(mut frame: std.bytes.Bytes, t: f64) {
+    let silver = RGB { r: 224, g: 248, b: 255 }
+    for s in [
+        Star { x: 125, y: 65 }, Star { x: 545, y: 27 }, Star { x: 564, y: 207 },
+        Star { x: 632, y: 117 }, Star { x: 746, y: 46 }, Star { x: 726, y: 147 },
+        Star { x: 824, y: 18 }, Star { x: 1399, y: 62 }, Star { x: 1504, y: 92 },
+        Star { x: 1580, y: 37 }, Star { x: 1611, y: 186 }
+    ] {
+        let angle = s.x.to_f64() * 0.17 + t * (3 + s.y % 3).to_f64()
+        let shine = square(square(sine(angle).max(0.0)))
+        glow(mut frame, s.x, s.y, 14, silver, 0.18 * shine)
+        for i in 0..8 {
+            let light = shine * (1.0 - i.to_f64() / 8.0)
+            for sign in [-1i64, 1] {
+                let d = sign * i.to_i64()
+                pixel(mut frame, s.x, s.y + d, silver, light)
+                pixel(mut frame, s.x + d, s.y, silver, 0.84 * light)
+            }
+        }
+    }
+}
+
+priv fn animate(mut frame: std.bytes.Bytes, t: f64) {
+    stars(mut frame, t)
+    flight(mut frame, t)
+    lights(mut frame, t)
+    lake(mut frame, t)
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    try {
+        let background = std.sys.Stdio.read_all_bytes(SIZE + 1)?
+        if background.len() != SIZE {
+            std.sys.Stdio.eprintln("Expected one 1672 x 941 RGB24 frame.")
+            return 2
+        }
+        moon(mut background, 1023, 177)
+        moon(mut background, 967, 224)
+        let frame = std.bytes.Bytes.zeroed(SIZE)
+        for tick in 0..FRAMES {
+            frame.copy_from_slice(0, background.view_of(), 0, SIZE)
+            animate(mut frame, tick.to_f64() / FRAMES.to_f64())
+            std.sys.Stdio.write_out(frame.view_of())?
+        }
+        0
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("Could not read the plate or write the frames.")
+            1
+        }
+    }
+}
