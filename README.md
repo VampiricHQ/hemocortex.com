@@ -1,4 +1,4 @@
-![Hemocortex](public/brand/logo/icon-180.png)
+<img src="hemocortex.com.svg" width="64" height="64" alt="">
 
 # Hemocortex.com
 
@@ -18,7 +18,7 @@ Serve `public/` over HTTP to test the download links. When opening pages directl
 
 ```sh
 mkdir -p dist
-zip -FSr dist/hemocortex-brand.zip public tools/archive README.md
+zip -FSr dist/hemocortex-brand.zip public tools/archive README.md hemocortex.com.svg
 ```
 
 ## Preview and deploy
