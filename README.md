@@ -79,6 +79,16 @@ Open [the download page](https://hemocortex.com/brand/) to preview or save the [
 
 The Keep mark places a pink Blood drop in a Gothic arch beneath the cyan North Star. In the four-second Beacon animation the drop falls, the two tower windows light in turn and the star spins. The app icon places Keep on a Night tile.
 
+Browser and touch icons use the transparent Keep mark. To refresh them from the repository root with librsvg and ImageMagick, run
+
+```sh
+cp public/brand/logo/mark.svg public/favicon.svg
+for size in 16 32 48 180 512; do
+  rsvg-convert -w "$size" -h "$size" public/favicon.svg -o "public/brand/logo/icon-$size.png"
+done
+magick public/brand/logo/icon-{48,32,16}.png public/favicon.ico
+```
+
 Leave a quarter of the castle's width clear on each side. Use the full logo at 150 px or wider, the standalone mark from 32 px and the [favicon](public/favicon.svg) for browser tabs. The logo uses outlined Dank Mono Bold. Metadata uses the local font with a monospace fallback. No font files are distributed.
 
 The [Vampiric guide](https://github.com/VampiricHQ/vampiric.dev/tree/main/brand) supplies the palette and visual conventions. Keep the [Vampiric Icons notices](public/icons/NOTICES.txt) with the interface icons, including the Tabler GitHub drawing.
