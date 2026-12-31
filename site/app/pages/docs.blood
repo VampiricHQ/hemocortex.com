@@ -29,10 +29,11 @@ tmp/hc_example tmp/demo.hcx read</code></pre>
 <p>Wait for the printed loopback address. Connect with a <a href="https://github.com/VampiricHQ/hemocortex/tree/main/examples">Hemocortex client</a>. Press Ctrl+C to stop the server before reopening the file directly.</p>
 <aside>The server has no authentication. Any local client with access to its port can execute SQL. Keep it on a trusted machine.</aside></section>
 <section id="studio"><h2>Vampiric Studio</h2>
-<p>Download <a href="https://github.com/VampiricHQ/cli/releases/latest">Vamp CLI v0.0.3</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once, including when upgrading from 0.0.2. Put <code>~/.local/bin</code> on your PATH.</p>
+<p>Download <a href="https://github.com/VampiricHQ/cli/releases/tag/v0.0.8">Vamp CLI v0.0.8</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once. Put <code>~/.local/bin</code> on your PATH.</p>
 <p>From your project, open the local table editor and JSON API with one command.</p>
 <pre><code>vamp db studio</code></pre>
-<p>Keep the terminal open. Studio uses your project’s configured Hemocortex target or opens <code>tmp/development.hcx</code>. Select a table to browse and edit rows. Open <strong>Connect</strong> for the native address and API details. Keep the private browser URL and API key local.</p>
+<p>Keep the terminal open. Studio uses your project’s configured Hemocortex target. New projects default to <code>storage/databases/development.hcx</code>. If you already have a database at <code>tmp/development.hcx</code>, Vamp keeps using it there.</p>
+<p>Select a table to browse and edit rows. Open <strong>Connect</strong> for the native address and API details. Keep the private browser URL and API key local.</p>
 <p>To choose a different closed file, use the first command below. To share a running server, use the second with the actual port.</p>
 <pre><code>vamp db studio --database tmp/stories.hcx
 vamp db studio --database hc://127.0.0.1:4949</code></pre>

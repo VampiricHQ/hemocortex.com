@@ -1,5 +1,13 @@
 namespace hemosite
 
+test "the Studio guide distinguishes new databases, existing files and explicit connections" {
+    let guide = docs().as_str()
+    assert guide.contains("storage/databases/development.hcx")
+    assert guide.contains("tmp/development.hcx")
+    assert guide.contains("vamp db studio --database tmp/stories.hcx")
+    assert guide.contains("vamp db studio --database hc://127.0.0.1:4949")
+}
+
 test "the evidence chart uses pooled percentiles, not pair or pilot numbers" {
     provide { std.sys.SystemFs } {
         let data = measurements()?

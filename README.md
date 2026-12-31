@@ -6,7 +6,7 @@
 
 ## Build the checked-in edition
 
-Use Blood 0.0.24 and [Vamp CLI](https://vampiric.dev/cli/#install) on Linux x64. To match the deployment, use the [v0.0.4 archive](https://github.com/VampiricHQ/cli/releases/tag/v0.0.4). From the repository root run
+Use Blood 0.0.24 and [Vamp CLI](https://vampiric.dev/cli/#install) on Linux x64. To match the deployment, use the [v0.0.8 archive](https://github.com/VampiricHQ/cli/releases/tag/v0.0.8). From the repository root run
 
 ```sh
 cd site
@@ -18,11 +18,11 @@ blood test --engine native
 vamp build --release
 ```
 
-The default build inserts the [checked-in posts](site/app/views/blog.blood) into a disposable embedded database, orders them with SQL, and removes the database. [The exporter](site/main.blood) turns the result into one page per published slug, including entries in the blog index, homepage and sitemap. A failed build retains the last successful output. Serve `site/dist/` as the HTTP root to preview it.
+The default build inserts the [checked-in posts](site/app/pages/blog.blood) into a disposable embedded database, orders them with SQL, and removes the database. [The exporter](site/main.blood) turns the result into one page per published slug, including entries in the blog index, homepage and sitemap. A failed build retains the last successful output. Serve `site/dist/` as the HTTP root to preview it.
 
 ## Write a post in Studio
 
-The development CLI supports local editing and `vamp build --database`. In `site/` run the first three commands **once** for a new authoring database. The seed refuses an existing file. Skip them to reopen an existing edition.
+This site uses `content/blog.hcx` for local editing. Pass that path explicitly to Studio and the build command. New Vamp projects default to `storage/databases/development.hcx`. In `site/` run the first three commands **once** for a new authoring database. The seed refuses an existing file. Skip them to reopen an existing edition.
 
 ```sh
 mkdir -p content tmp
@@ -69,9 +69,9 @@ An MCP client can run `vamp db studio --mcp --database hc://127.0.0.1:4949` agai
 
 ## Update the evidence
 
-[The benchmark view](site/app/views/benchmarks.blood) renders the two checked-in CSVs. They are exact copies of the [final two profiles at 5f4d0c5](https://github.com/VampiricHQ/hemocortex/tree/5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1/bench/commits/sync). Refresh `confirm/summary.csv` and `small/summary.csv` together, keep the pilot separate and review the methodology, regression notes and [expected measurements](site/test/publication_tests.blood). The parser uses pooled observations from pair zero.
+[The benchmark view](site/app/pages/benchmarks.blood) renders the two checked-in CSVs. They are exact copies of the [final two profiles at 5f4d0c5](https://github.com/VampiricHQ/hemocortex/tree/5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1/bench/commits/sync). Refresh `confirm/summary.csv` and `small/summary.csv` together, keep the pilot separate and review the methodology, regression notes and [expected measurements](site/test/publication_tests.blood). The parser uses pooled observations from pair zero.
 
-The [framework subset](site/vendor/vamp_web/) includes routing, response, locale, metadata, assets, static site and static media modules from [Vampiric Web 0.0.3 at c0b161c](https://github.com/VampiricHQ/web/tree/c0b161c4f83bc747e1df9de609d126e171fc5bc4/framework/web). The [license](site/vendor/vamp_web/LICENSE), [module digests](site/vamp-web.lock.json) and Blood package lock travel with the site.
+The [framework subset](site/framework/vamp_web/) includes routing, response, locale, metadata, assets, static site and static media modules from [Vampiric Web 0.0.8 at 97c4bcb](https://github.com/VampiricHQ/web/tree/97c4bcbab65f47b64fc49d7e38f083c2c1d92396/framework/web). The [license](site/framework/vamp_web/LICENSE), [module digests](site/vamp-web.lock.json) and Blood package lock travel with the site.
 
 ## Brand kit
 
