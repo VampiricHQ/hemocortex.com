@@ -18,9 +18,9 @@ priv fn brand() -> html.Html {
       </section>
       <section>
         <div class="sample">
-          <img src="/brand/logo/mark.svg" data-animated="/brand/logo/mark-animated.svg" alt="A pink blood drop enclosing three lilac database layers" width="128" height="128">
+          <img src="/brand/logo/mark.svg" data-animated="/brand/logo/mark-animated.svg" alt="A cyan star above three curved layers of lilac, violet and pink forming a drop" width="128" height="128">
         </div>
-        <h2>Mark</h2>
+        <h2>Tidepool mark</h2>
         <div class="files">
           <a href="/brand/logo/mark.svg" download aria-label="Download mark SVG">SVG</a>
           <a href="/brand/logo/mark.png" download aria-label="Download mark PNG">PNG</a>
@@ -29,13 +29,14 @@ priv fn brand() -> html.Html {
       </section>
       <section>
         <div class="sample">
-          <img src="/brand/logo/icon.svg" data-animated="/brand/logo/icon-animated.svg" alt="Hemocortex on a Night tile" width="128" height="128">
+          <img src="/brand/logo/icon.svg" data-animated="/brand/logo/icon-animated.svg" alt="Tidepool on a Night tile" width="128" height="128">
         </div>
         <h2>App icon</h2>
         <div class="files">
           <a href="/brand/logo/icon.svg" download aria-label="Download app icon SVG">SVG</a>
           <a href="/brand/logo/icon.png" download aria-label="Download app icon PNG">PNG</a>
           <a href="/brand/logo/icon-animated.svg" download aria-label="Download animated app icon SVG">Animated SVG</a>
+          <a href="/favicon.svg" download>Favicon (SVG)</a>
           <a href="/favicon.ico" download>Favicon (ICO)</a>
         </div>
       </section>

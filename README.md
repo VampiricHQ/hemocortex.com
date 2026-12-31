@@ -77,9 +77,11 @@ The [framework subset](site/vendor/vamp_web/) includes routing, response, locale
 
 Open [the download page](https://hemocortex.com/brand/) to preview or save the [logo, mark and app icon](public/brand/logo/) and [The Archive wallpapers](public/brand/wallpaper/). The [Blood renderer](tools/archive/README.md) builds the desktop, phone and web versions.
 
-A pink blood drop surrounds three lilac database layers on Night. The animated mark pulses as the layers light up in sequence. Leave a quarter of the drop's width clear on each side. Use the full logo at 150 px or wider, the standalone mark from 32 px and [the small cut](public/favicon.svg) for browser tabs. The logo uses outlined Dank Mono Bold. Metadata uses the local font with a monospace fallback. No font files are distributed.
+The Tidepool mark stacks three database layers into a single drop. A cyan North Star sits in the lilac top layer, above a violet band and a pink base. In the animated version the star glints and the lower layers contract gently. The app icon places Tidepool on a Night tile.
 
-The [Vampiric guide](https://github.com/VampiricHQ/vampiric.dev/tree/f8b0d7e741d312e3db3c7ab4105ade9e029f67e1/brand) supplies the palette and visual conventions. Keep the [Vampiric Icons notices](public/icons/NOTICES.txt) with the interface icons, including the Tabler GitHub drawing.
+Leave a quarter of the drop's width clear on each side. Use the full logo at 150 px or wider, the standalone mark from 32 px and the [favicon](public/favicon.svg) for browser tabs. The logo uses outlined Dank Mono Bold. Metadata uses the local font with a monospace fallback. No font files are distributed.
+
+The [Vampiric guide](https://github.com/VampiricHQ/vampiric.dev/tree/main/brand) supplies the palette and visual conventions. Keep the [Vampiric Icons notices](public/icons/NOTICES.txt) with the interface icons, including the Tabler GitHub drawing.
 
 The homepage and brand kit start with still artwork. [The motion script](public/motion.js) loads the lightweight video and animated SVGs unless the browser requests reduced motion or data saving. The play and pause button controls the whole page. The animated SVGs also respect reduced motion when embedded elsewhere.
 
@@ -87,7 +89,7 @@ Serve `site/dist/` over HTTP to test the download links. When opening pages dire
 
 ```sh
 mkdir -p dist
-zip -FSr dist/hemocortex-brand.zip public/brand public/icons tools/archive README.md hemocortex.com.svg
+zip -FSr dist/hemocortex-brand.zip public/brand public/icons public/favicon.svg public/favicon.ico tools/archive README.md hemocortex.com.svg
 ```
 
 ## Preview and deploy
