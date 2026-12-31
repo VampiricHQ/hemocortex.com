@@ -77,7 +77,7 @@ The [framework subset](site/vendor/vamp_web/) includes routing, response, locale
 
 Open [the download page](https://hemocortex.com/brand/) to preview or save the [logo, mark and app icon](public/brand/logo/) and [The Archive wallpapers](public/brand/wallpaper/). The [Blood renderer](tools/archive/README.md) builds the desktop, phone and web versions.
 
-The Tidepool mark stacks three database layers into a single drop. A cyan North Star sits in the lilac top layer, above a violet band and a pink base. In the animated version the star glints and the lower layers contract gently. The app icon places Tidepool on a Night tile.
+The Skim mark pairs a pink Blood drop with a cyan North Star and a tilted lilac ring. In the four-second Scan animation the ring travels up the drop, revealing three database layers, then returns to its resting position. The app icon places Skim on a Night tile.
 
 Leave a quarter of the drop's width clear on each side. Use the full logo at 150 px or wider, the standalone mark from 32 px and the [favicon](public/favicon.svg) for browser tabs. The logo uses outlined Dank Mono Bold. Metadata uses the local font with a monospace fallback. No font files are distributed.
 
