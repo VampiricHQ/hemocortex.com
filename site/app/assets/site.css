@@ -39,8 +39,8 @@ nav [aria-current] { color: var(--pink) }
 .github { padding: 7px 14px; font-size: .9rem }
 .github:hover, .button:hover, .motion:hover { text-decoration: none; border-color: var(--pink); color: var(--paper) }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid #453357; background: #100c21 }
-.hero video, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 48%; z-index: -2 }
-.hero::after { content: ""; z-index: -1; background: linear-gradient(90deg,#100c21fa 3%,#120d23eb 21%,#130e25b8 38%,transparent 69%), linear-gradient(0deg,#100e2280, transparent 25%) }
+.hero video { position: absolute; inset: 0 0 0 auto; width: 66%; height: 100%; object-fit: cover; object-position: center 35%; z-index: -2 }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#100c21 34%,#100c21cf 45%,transparent 65%), linear-gradient(0deg,#100e2280, transparent 25%) }
 .hero .wrap { position: relative; padding-block: clamp(90px, 9vw, 140px) }
 .status, .kicker, .metadata, .chart figcaption span, legend, time, .note { font: .85rem/1.5 var(--mono) }
 .status, .metadata { display: flex; align-items: center; gap: 12px; color: #e3d4fc }
@@ -135,7 +135,7 @@ aside { border-left: 3px solid var(--pink) }
 .files { font-size: .95rem; gap: 8px 15px }
 .files img { display: inline; height: 18px; vertical-align: middle; margin-right: 5px }
 .wallpaper { margin-top: 65px; align-items: center }
-.wallpaper video { border-radius: 12px }
+.wallpaper video, .wallpaper > a img { border-radius: 12px }
 .wallpaper h3 { margin-top: 16px; font-size: 1rem }
 footer { padding-block: 32px; border-top: 1px solid var(--line) }
 footer .wordmark img { width: 150px }
@@ -144,8 +144,7 @@ footer .wordmark img { width: 150px }
 @media (max-width: 900px) {
   .mast { gap: 12px; padding: 15px 0 }
   .mast nav { order: 3; width: 100%; justify-content: space-between; gap: 8px }
-  .hero video { object-position: 42% center }
-  .hero::after { background: linear-gradient(90deg,#110d22ed,#110d22ac 50%,#110d2222) }
+  .hero::after { background: linear-gradient(90deg,#100c21 34%,#100c21d9 54%,#100c2140 78%) }
   .feature, .columns, .docs, .wallpaper, .identity { grid-template-columns: minmax(0,1fr); gap: 34px }
   .docs nav { display: flex; position: static }
   .docs nav p { width: 100% }
@@ -157,7 +156,7 @@ footer .wordmark img { width: 150px }
   .github { padding: 5px 10px }
   nav, .github { font-size: .8rem }
   .hero .wrap { padding: 220px 0 62px }
-  .hero video { height: 300px; object-position: 84% top }
+  .hero video { width: 100%; height: 300px; object-position: center top }
   .hero::after { background: linear-gradient(0deg,#100c21 0,#100c21 calc(100% - 305px),transparent calc(100% - 104px)) }
   .hero h1 { font-size: 12.7vw; margin: 12px 0 }
   .hero .motion { bottom: auto; top: 12px; font-size: 0; padding: 8px; gap: 0 }

@@ -8,7 +8,7 @@ priv fn home(posts: [Post], data: [Sample]) -> html.Html fails { std.sys.IoError
     let recent = listings(posts, 3)?
     html"""
 <section class="hero">
-<video poster="/brand/wallpaper/scene.webp" data-src="/brand/wallpaper/scene.mp4" width="1672" height="940" preload="none" muted playsinline loop aria-hidden="true"></video>
+<video poster="/brand/wallpaper/sanctum.webp" data-src="/brand/wallpaper/sanctum-preview.mp4" width="1280" height="720" preload="none" muted playsinline loop aria-hidden="true"></video>
 <div class="wrap">
 <div class="status"><i></i>Development preview <a href="https://github.com/VampiricHQ/hemocortex/releases/tag/v0.0.1">v0.0.1</a></div>
 <h1>Hemocortex<span>.</span></h1>

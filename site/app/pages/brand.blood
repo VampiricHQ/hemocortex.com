@@ -42,8 +42,25 @@ priv fn brand() -> html.Html {
       </section>
     </div>
     <section class="wallpaper">
-      <video poster="/brand/wallpaper/vault.png" data-src="/brand/wallpaper/vault.mp4" width="3840" height="2160"
-             preload="none" muted playsinline loop aria-label="Glide between server racks toward the stained glass window of a Gothic castle."></video>
+      <video poster="/brand/wallpaper/sanctum.webp" data-src="/brand/wallpaper/sanctum-preview.mp4" width="1280" height="720"
+             preload="none" muted playsinline loop aria-label="Server lights blink beneath a glowing rose window in Sanctum."></video>
+      <div>
+        <h2>Sanctum</h2>
+        <p>Wallpaper · 12-second silent loop</p>
+        <h3>Desktop · 3840 × 2160</h3>
+        <div class="files">
+          <a href="/brand/wallpaper/sanctum.png" download aria-label="Download Sanctum desktop PNG"><img src="/icons/download.svg" alt="">PNG</a>
+          <a href="/brand/wallpaper/sanctum.mp4" download aria-label="Download Sanctum desktop MP4"><img src="/icons/download.svg" alt="">MP4</a>
+        </div>
+        <h3>Phone · 2160 × 3840</h3>
+        <div class="files">
+          <a href="/brand/wallpaper/sanctum-portrait.png" download aria-label="Download Sanctum phone PNG"><img src="/icons/download.svg" alt="">PNG</a>
+          <a href="/brand/wallpaper/sanctum-portrait.mp4" download aria-label="Download Sanctum phone MP4"><img src="/icons/download.svg" alt="">MP4</a>
+        </div>
+      </div>
+    </section>
+    <section class="wallpaper">
+      <a href="/brand/wallpaper/vault.mp4" aria-label="Play The Vault"><img src="/brand/wallpaper/vault.png" width="3840" height="2160" loading="lazy" alt="Server racks line the aisle of a Gothic castle."></a>
       <div>
         <h2>The Vault</h2>
         <p>Wallpaper · 12-second silent loop</p>

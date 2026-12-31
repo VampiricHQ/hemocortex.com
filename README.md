@@ -75,7 +75,7 @@ The [framework subset](site/framework/vamp_web/) includes routing, response, loc
 
 ## Brand kit
 
-Open [the download page](https://hemocortex.com/brand/) to preview or save the [logo, mark and app icon](public/brand/logo/) and [The Vault and The Archive wallpapers](public/brand/wallpaper/). The [Blood renderer](tools/archive/README.md) builds The Archive. [The Vault](https://github.com/maplepreneur/omarchy-vampiric-theme) follows the server aisle through a Gothic castle.
+Open [the download page](https://hemocortex.com/brand/) to preview or save the [logo, mark and app icon](public/brand/logo/) and [wallpapers](public/brand/wallpaper/). The homepage features Sanctum, a server hall lit by a rose window. The [Vampiric Omarchy theme](https://github.com/VampiricHQ/omarchy/tree/main/motion) supplies Sanctum and The Vault. The [Blood renderer](tools/archive/README.md) builds The Archive.
 
 The Keep mark places a pink Blood drop in a Gothic arch beneath the cyan North Star. In the four-second Beacon animation the drop falls, the two tower windows light in turn and the star spins. The app icon places Keep on a Night tile.
 

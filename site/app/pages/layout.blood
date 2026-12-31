@@ -35,7 +35,7 @@ priv fn layout(page: Page, css: html.Url, canonical: str) -> html.Html fails { s
 <meta name="description" content="${page.summary}">
 <meta property="og:title" content="$title">
 <meta property="og:description" content="${page.summary}">
-<meta property="og:image" content="https://hemocortex.com/brand/wallpaper/scene.webp">
+<meta property="og:image" content="https://hemocortex.com/brand/wallpaper/sanctum.webp">
 <meta property="og:url" content="$canonical">
 <link rel="canonical" href="$url">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
