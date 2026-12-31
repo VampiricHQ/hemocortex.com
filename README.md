@@ -109,7 +109,9 @@ curl --fail --head https://hemocortex.com/
 curl --fail --head https://www.hemocortex.com/
 ```
 
-Git pushes and deployments are separate. No credentials or account identifiers belong in this checkout.
+Every push to `main`, including a merged pull request, runs [Deploy website](.github/workflows/deploy.yml). GitHub Actions builds [hemocortex.com](https://hemocortex.com/), checks the deployment with a dry run, uploads a version to `hemocortex-site` and switches traffic to it. It checks both the root and `www` addresses. Cloudflare manages the domain assignments separately.
+
+To redeploy, run **Deploy website** on `main` in GitHub Actions. The workflow uses the repository variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN`. To roll back, restore the previous version in Cloudflare and revert the change on `main`.
 
 ## Update the framework
 

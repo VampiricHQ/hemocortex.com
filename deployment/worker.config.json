@@ -2,5 +2,9 @@
   "name": "hemocortex-site",
   "compatibilityDate": "2026-12-08",
   "workersDev": false,
-  "domains": ["hemocortex.com", "www.hemocortex.com"]
+  "domains": [
+    "hemocortex.com",
+    "www.hemocortex.com"
+  ],
+  "previewUrls": false
 }
