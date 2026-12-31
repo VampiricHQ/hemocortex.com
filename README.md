@@ -6,7 +6,7 @@
 
 ## Build the checked-in edition
 
-Use Blood 0.0.24 and [Vamp CLI v0.0.3](https://github.com/VampiricHQ/cli/releases/latest). Verify the Linux x64 archive against `SHA256SUMS`, extract it into an empty directory and run `./bin/vamp install` there once, including when upgrading from 0.0.2. Put `~/.local/bin` on your `PATH`. From the repository root run
+Use Blood 0.0.24 and [Vamp CLI](https://vampiric.dev/cli/#install) on Linux x64. To match the deployment, use the [v0.0.4 archive](https://github.com/VampiricHQ/cli/releases/tag/v0.0.4). From the repository root run
 
 ```sh
 cd site
