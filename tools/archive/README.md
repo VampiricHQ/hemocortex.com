@@ -6,7 +6,7 @@
 
 ## Rebuild
 
-Use Blood 0.0.24, Bash and FFmpeg with libwebp and libx264. From the repository root, run the checks and export all six files. The script uses about 1.4 GB of temporary space.
+Use Blood 0.0.28, Bash and FFmpeg with libwebp and libx264. From the repository root, run the checks and export all six files. The script uses about 1.4 GB of temporary space.
 
 ```sh
 (cd tools/archive && blood check --frozen && blood lint && blood test && blood test --engine native)
