@@ -18,9 +18,9 @@ priv fn brand() -> html.Html {
       </section>
       <section>
         <div class="sample">
-          <img src="/brand/logo/mark.svg" data-animated="/brand/logo/mark-animated.svg" alt="A pink drop with a cyan star and a tilted lilac ring" width="128" height="128">
+          <img src="/brand/logo/mark.svg" data-animated="/brand/logo/mark-animated.svg" alt="A pink castle with lilac towers, a cyan star and a blood drop in the gate" width="128" height="128">
         </div>
-        <h2>Skim mark</h2>
+        <h2>Keep mark</h2>
         <div class="files">
           <a href="/brand/logo/mark.svg" download aria-label="Download mark SVG">SVG</a>
           <a href="/brand/logo/mark.png" download aria-label="Download mark PNG">PNG</a>
@@ -29,7 +29,7 @@ priv fn brand() -> html.Html {
       </section>
       <section>
         <div class="sample">
-          <img src="/brand/logo/icon.svg" data-animated="/brand/logo/icon-animated.svg" alt="Skim on a Night tile" width="128" height="128">
+          <img src="/brand/logo/icon.svg" data-animated="/brand/logo/icon-animated.svg" alt="Keep on a Night tile" width="128" height="128">
         </div>
         <h2>App icon</h2>
         <div class="files">
@@ -42,8 +42,25 @@ priv fn brand() -> html.Html {
       </section>
     </div>
     <section class="wallpaper">
-      <video poster="/brand/wallpaper/scene.webp" data-src="/brand/wallpaper/scene.mp4" width="1672" height="940"
-             preload="none" muted playsinline loop aria-label="Bats fly over a moonlit archive reflected in a lake."></video>
+      <video poster="/brand/wallpaper/vault.png" data-src="/brand/wallpaper/vault.mp4" width="3840" height="2160"
+             preload="none" muted playsinline loop aria-label="Glide between server racks toward the stained glass window of a Gothic castle."></video>
+      <div>
+        <h2>The Vault</h2>
+        <p>Wallpaper · 12-second silent loop</p>
+        <h3>Desktop · 3840 × 2160</h3>
+        <div class="files">
+          <a href="/brand/wallpaper/vault.png" download aria-label="Download The Vault desktop PNG"><img src="/icons/download.svg" alt="">PNG</a>
+          <a href="/brand/wallpaper/vault.mp4" download aria-label="Download The Vault desktop MP4"><img src="/icons/download.svg" alt="">MP4</a>
+        </div>
+        <h3>Phone · 2160 × 3840</h3>
+        <div class="files">
+          <a href="/brand/wallpaper/vault-portrait.png" download aria-label="Download The Vault phone PNG"><img src="/icons/download.svg" alt="">PNG</a>
+          <a href="/brand/wallpaper/vault-portrait.mp4" download aria-label="Download The Vault phone MP4"><img src="/icons/download.svg" alt="">MP4</a>
+        </div>
+      </div>
+    </section>
+    <section class="wallpaper">
+      <a href="/brand/wallpaper/scene.mp4" aria-label="Play The Archive"><img src="/brand/wallpaper/scene.webp" width="1672" height="940" loading="lazy" alt="Bats over a moonlit archive reflected in a lake."></a>
       <div>
         <h2>The Archive</h2>
         <p>Wallpaper · 12-second silent loop</p>
