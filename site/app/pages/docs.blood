@@ -4,7 +4,7 @@ priv fn docs() -> html.Html {
     html"""
 <div class="wrap section docs">
 <nav aria-label="Documentation"><p class="kicker">Documentation</p>
-<a href="#quickstart">Quickstart</a><a href="#server">Standalone server</a><a href="#studio">Vampiric Studio</a>
+<a href="#quickstart">Quickstart</a><a href="#server">Standalone server</a><a href="#studio">Hemocortex Studio</a>
 <a href="#sql">SQL support</a><a href="#storage">Storage and recovery</a><a href="#examples">Example apps</a></nav>
 <article class="prose">
 <h1>Run Hemocortex<span>.</span></h1>
@@ -28,8 +28,8 @@ tmp/hc_example tmp/demo.hcx read</code></pre>
 <pre><code>tmp/hc_server tmp/demo.hcx 0</code></pre>
 <p>Wait for the printed loopback address. Connect with a <a href="https://github.com/VampiricHQ/hemocortex/tree/main/examples">Hemocortex client</a>. Press Ctrl+C to stop the server before reopening the file directly.</p>
 <aside>The server has no authentication. Any local client with access to its port can execute SQL. Keep it on a trusted machine.</aside></section>
-<section id="studio"><h2>Vampiric Studio</h2>
-<p>Download <a href="https://github.com/VampiricHQ/cli/releases/tag/v0.0.8">Vamp CLI v0.0.8</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once. Put <code>~/.local/bin</code> on your PATH.</p>
+<section id="studio"><h2>Hemocortex Studio</h2>
+<p>Download <a href="https://github.com/VampiricHQ/cli/releases/tag/v0.0.17">Vamp CLI v0.0.17</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once. Put <code>~/.local/bin</code> on your PATH.</p>
 <p>From your project, open the local table editor and JSON API with one command.</p>
 <pre><code>vamp db studio</code></pre>
 <p>Keep the terminal open. Studio uses your project’s configured Hemocortex target. New projects default to <code>storage/databases/development.hcx</code>. If you already have a database at <code>tmp/development.hcx</code>, Vamp keeps using it there.</p>

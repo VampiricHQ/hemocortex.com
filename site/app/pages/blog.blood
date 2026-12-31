@@ -27,7 +27,7 @@ priv fn posts() -> Vec<Post> {
             slug: "linux-preview", day: "2026-12-29", category: "Release", position: 1,
             title: "Hemocortex v0.0.1 for Linux",
             summary: "The first experimental release packages an embedded example, a standalone server and a verifier.",
-            body: "Start on a trusted Linux x86-64-v3 machine with glibc. The verifier checks the bundled binaries, records two likes, retries a duplicate and checks for one match. It then tries a join, an invalid reference, a rollback and recovery after a forced server exit.\nYou can move between embedded and server mode on the same closed store. Keep the journal and its companion directory together. The standalone server only listens on loopback and has no authentication. Use disposable data.\nThe release is an early compatibility milestone. Later commit benchmarks measure development builds. The downloaded binaries predate those optimizations and Vampiric Studio.",
+            body: "Start on a trusted Linux x86-64-v3 machine with glibc. The verifier checks the bundled binaries, records two likes, retries a duplicate and checks for one match. It then tries a join, an invalid reference, a rollback and recovery after a forced server exit.\nYou can move between embedded and server mode on the same closed store. Keep the journal and its companion directory together. The standalone server only listens on loopback and has no authentication. Use disposable data.\nThe release is an early compatibility milestone. Later commit benchmarks measure development builds. The downloaded binaries predate those optimizations and Hemocortex Studio.",
             source: "https://github.com/VampiricHQ/hemocortex/releases/tag/v0.0.1"
         }
     ]
