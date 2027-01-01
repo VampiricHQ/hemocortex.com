@@ -5,7 +5,7 @@ priv fn docs() -> html.Html {
 <div class="wrap section docs">
 <nav aria-label="Documentation"><p class="kicker">Documentation</p>
 <a href="#quickstart">Quickstart</a><a href="#server">Standalone server</a><a href="#studio">Hemocortex Studio</a>
-<a href="#sql">SQL support</a><a href="#storage">Storage and recovery</a><a href="#examples">Example apps</a></nav>
+<a href="#backend">App backend</a><a href="#sql">SQL support</a><a href="#storage">Storage and recovery</a><a href="#examples">Example apps</a></nav>
 <article class="prose">
 <h1>Run Hemocortex<span>.</span></h1>
 <p class="lead">Use one database file directly in a Blood app or let a local server own it and connect several clients.</p>
@@ -37,12 +37,30 @@ vamp build --release</code></pre>
 <p>Publish the contents of <code>dist/</code> and keep the database local. Only the archive loads a script for its details button. The home page and articles work without scripts. To try a Wasm reading goal, create a separate project with <code>vamp new reading --static --hemocortex --islands</code> and the <a href="https://vampiric.dev/docs/delivery/#islands">Wasm build tools</a>.</p>
 <p>From your project, open the local table editor and JSON API with one command.</p>
 <pre><code>vamp db studio</code></pre>
-<p>Keep the terminal open. Studio uses your project’s configured Hemocortex target. New projects default to <code>storage/databases/development.hcx</code>. If you already have a database at <code>tmp/development.hcx</code>, Vamp keeps using it there.</p>
+<p>Keep the terminal open. Studio uses your project’s configured Hemocortex target. New projects default to <code>storage/databases/development.hcx</code>. Vamp keeps using an existing <code>tmp/development.hcx</code> if it is the only one. If both files exist, choose one explicitly, for example <code>vamp db studio --database tmp/development.hcx</code>.</p>
 <p>Select a table to browse and edit rows. Open <strong>Connect</strong> for the native address and API details. Keep the private browser URL and API key local.</p>
 <p>To choose a different closed file, use the first command below. To share a running server, use the second with the actual port.</p>
 <pre><code>vamp db studio --database tmp/stories.hcx
 vamp db studio --database hc://127.0.0.1:4949</code></pre>
 <p>Studio requires a matching engine with <code>SHOW COLUMNS</code>. The v0.0.1 release predates Studio. The standalone database runs independently.</p></section>
+<section id="backend"><h2>Run an app backend</h2>
+<p>For a separate local database with app users, table policies and a project API, run the bundled backend mode from your app directory.</p>
+<pre><code>vamp db studio --backend --port 45217</code></pre>
+<p>Open the printed sign-in address and enter the Studio key. A new project uses <code>tmp/backend.hcx</code>. Create a text table named <code>notes</code> and choose <strong>Private by owner</strong>. In <strong>API clients</strong>, register your browser’s exact local origin. Copy the project endpoint and client ID. Keep the Studio key out of app code.</p>
+<p>Use fictional addresses ending in <code>.test</code>. Approve a sign-in under Users and exchange the ticket from the requesting client. Keep each user’s session separate. Both the editor and the native database listener belong on trusted loopback.</p>
+<h3>JavaScript and Rails preview</h3>
+<p>The development clients <code>@vampiric/hemocortex</code> and <code>hemocortex-rails</code> support reads, versioned writes, private files and change notifications. Use local packages while the clients are in preview. A watcher first requests a fresh snapshot. Reload the visible rows on <code>resync</code>, refetch changed rows and clear private state on <code>revoked</code>.</p>
+<p>The clients read batches by default. For continuous events in the standalone development build, open <strong>API clients → Follow table changes</strong>. Expand a table for its URL and examples. Pass <code>stream: true</code> to <code>live</code> or <code>watch</code> when the table’s stream is listed in OpenAPI. Cloud can serve the same endpoint when continuous events are enabled.</p>
+<h3>Review a schema before deployment</h3>
+<p>With matching development builds, download the schema as <code>hemocortex.json</code>. Keep it private because it includes hidden field names. The following commands validate the definitions and generate TypeScript types offline.</p>
+<pre><code>vamp db schema check
+vamp db schema types &gt; database.ts</code></pre>
+<p>In standalone development Studio choose <strong>Deploy schema → Reveal schema key</strong>. Give only the CLI this key through <code>VAMP_SCHEMA_KEY</code>. The development CLI can print the schema or compare it to a saved file. The second command fails if names, types or their order differ.</p>
+<pre><code>vamp db schema pull --origin http://127.0.0.1:45217 --project 2
+vamp db schema pull --origin http://127.0.0.1:45217 --project 2 --check hemocortex.json</code></pre>
+<p>To review permanent additions on this local project, run</p>
+<pre><code>vamp db schema push --origin http://127.0.0.1:45217 --project 2 --json</code></pre>
+<p>Check the destination and repeat with <code>--apply CODE</code> using the returned review code. Restarting Studio invalidates the key. A separate local Cloud backend needs its own key from Settings and its own origin and project ID. New tables start closed and fields hidden. Rows, accounts, files and permissions stay in the source project. See the <a href="https://vampiric.dev/docs/cli/#backend-schema">CLI guide</a> for the development workflow.</p></section>
 <section id="sql"><h2>SQL support</h2>
 <p>Hemocortex parses its own SQL dialect. Use the Blood session API for transactions, bound values and savepoints. PostgreSQL clients and database files are incompatible.</p>
 <pre><code>CREATE TABLE notes (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
