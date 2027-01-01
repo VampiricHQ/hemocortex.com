@@ -1,5 +1,13 @@
 namespace hemosite
 
+test "the Studio quickstart uses the released automatic starter and an explicit Wasm alternative" {
+    let guide = docs().as_str()
+    assert guide.contains("releases/tag/v0.0.19") && guide.contains("Vamp CLI v0.0.19")
+    assert guide.contains("vamp new journal --yes") && guide.contains("vamp build --release")
+    assert guide.contains("Only the archive loads a script") && guide.contains("keep the database local")
+    assert guide.contains("vamp new reading --static --hemocortex --islands")
+}
+
 test "the Studio guide distinguishes new databases, existing files and explicit connections" {
     let guide = docs().as_str()
     assert guide.contains("storage/databases/development.hcx")
