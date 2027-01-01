@@ -29,7 +29,12 @@ tmp/hc_example tmp/demo.hcx read</code></pre>
 <p>Wait for the printed loopback address. Connect with a <a href="https://github.com/VampiricHQ/hemocortex/tree/main/examples">Hemocortex client</a>. Press Ctrl+C to stop the server before reopening the file directly.</p>
 <aside>The server has no authentication. Any local client with access to its port can execute SQL. Keep it on a trusted machine.</aside></section>
 <section id="studio"><h2>Hemocortex Studio</h2>
-<p>Download <a href="https://github.com/VampiricHQ/cli/releases/tag/v0.0.18">Vamp CLI v0.0.18</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once. Put <code>~/.local/bin</code> on your PATH.</p>
+<p>Download <a href="https://github.com/VampiricHQ/cli/releases/tag/v0.0.19">Vamp CLI v0.0.19</a> for Linux x64. Verify the archive against <code>SHA256SUMS</code>, extract it into an empty directory and run <code>./bin/vamp install</code> there once. Put <code>~/.local/bin</code> on your PATH.</p>
+<p>For a new <a href="https://vampiric.dev/docs/static/">static blog</a> with sample posts in Hemocortex, install Blood 0.0.24 and run these commands from a parent directory.</p>
+<pre><code>vamp new journal --yes
+cd journal
+vamp build --release</code></pre>
+<p>Publish the contents of <code>dist/</code> and keep the database local. Only the archive loads a script for its details button. The home page and articles work without scripts. To try a Wasm reading goal, create a separate project with <code>vamp new reading --static --hemocortex --islands</code> and the <a href="https://vampiric.dev/docs/delivery/#islands">Wasm build tools</a>.</p>
 <p>From your project, open the local table editor and JSON API with one command.</p>
 <pre><code>vamp db studio</code></pre>
 <p>Keep the terminal open. Studio uses your project’s configured Hemocortex target. New projects default to <code>storage/databases/development.hcx</code>. If you already have a database at <code>tmp/development.hcx</code>, Vamp keeps using it there.</p>
