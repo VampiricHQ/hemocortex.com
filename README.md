@@ -6,7 +6,7 @@
 
 ## Build the checked-in edition
 
-Use Blood 0.0.24 and [Vamp CLI](https://vampiric.dev/cli/#install) on Linux x64. To match the deployment, use the [v0.0.17 archive](https://github.com/VampiricHQ/cli/releases/tag/v0.0.17). From the repository root run
+Use Blood 0.0.24 and [Vamp CLI](https://vampiric.dev/cli/#install) on Linux x64. To match the deployment, use the [v0.0.18 archive](https://github.com/VampiricHQ/cli/releases/tag/v0.0.18). From the repository root run
 
 ```sh
 cd site
@@ -71,7 +71,7 @@ An MCP client can run `vamp db studio --mcp --database hc://127.0.0.1:4949` agai
 
 [The benchmark view](site/app/pages/benchmarks.blood) renders the two checked-in CSVs. They are exact copies of the [final two profiles at 5f4d0c5](https://github.com/VampiricHQ/hemocortex/tree/5f4d0c5584ec73ae72dbf42a746f4ca279e0fad1/bench/commits/sync). Refresh `confirm/summary.csv` and `small/summary.csv` together, keep the pilot separate and review the methodology, regression notes and [expected measurements](site/test/publication_tests.blood). The parser uses pooled observations from pair zero.
 
-The [framework subset](site/framework/vamp_web/) includes routing, response, locale, metadata, assets, encoding, AVIF, static site and static media modules from the Vampiric Web 0.0.18 development checkout. The [license](site/framework/vamp_web/LICENSE), [module digests](site/vamp-web.lock.json) and Blood package lock travel with the site.
+The [framework subset](site/framework/vamp_web/) includes routing, response, locale, metadata, assets, encoding, AVIF, static site and static media modules from Vampiric Web 0.0.18. The [license](site/framework/vamp_web/LICENSE), [module digests](site/vamp-web.lock.json) and Blood package lock travel with the site.
 
 ## Brand kit
 
