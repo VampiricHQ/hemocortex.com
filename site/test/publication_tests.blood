@@ -8,6 +8,45 @@ test "the Studio quickstart uses the released automatic starter and an explicit 
     assert guide.contains("vamp new reading --static --hemocortex --islands")
 }
 
+test "the disposable backend guide scopes test sign-ins and explains how to replace the sample tables" {
+    let guide = docs().as_str()
+    for step in ["development-only", "vamp db studio --sandbox --app-origin http://localhost:3000 --port 45217 --no-open",
+                 "private <code>notes</code>", "boolean <code>done</code>", "public-read <code>posts</code>",
+                 "Approve sign-ins in Studio by default", "--approve-test-users", "<code>.test</code>",
+                 "ordinary sign-ins only for project 2, client 1", "Recovery still requires manual approval",
+                 "node node_modules/@vampiric/hemocortex/examples/sandbox.mjs",
+                 "--schema hemocortex.json --access hemocortex-access.json", "both complete, matching exports",
+                 "graceful shutdown deletes the temporary journal"] {
+        assert guide.contains(step)
+    }
+}
+
+test "the backend guide previews app setup with explicit and exported registrations" {
+    let guide = docs().as_str()
+    assert guide.contains("matching development builds of Vamp CLI and Studio")
+    assert guide.contains("vamp db connect --origin http://127.0.0.1:45217 --project 2 --client 1 --app-origin http://localhost:3000 --setup nextjs --dry-run")
+    assert guide.contains("vamp db connect --from-env --setup javascript --dry-run")
+    assert guide.contains("vamp db connect --from-env --setup rails --dry-run")
+    for step in ["app/api/session/route.ts", "lib/hemocortex-schema.d.ts", "src/lib", "hemocortex.mjs",
+                 ".env.hemocortex", "draw :hemocortex", "does not install packages",
+                 "leaves existing files untouched", "skips environment file creation"] {
+        assert guide.contains(step)
+    }
+}
+
+test "the backend guide shows matching integer ranges and presence filters across clients and Studio" {
+    let guide = docs().as_str()
+    assert guide.contains("local previews") && guide.contains("0.14.0") && guide.contains("0.15.0")
+    assert guide.contains("field: 'score', gte: -2, lt: 10") && guide.contains("field: :score, gte: -2, lt: 10")
+    assert guide.contains("field: 'done', isNull: true") && guide.contains("field: :done, is_null: true")
+    for example in ["isNull: false", "is_null: false", "safe integers in JavaScript", "signed 64-bit integers",
+                    "each_page", "liveCount", "live_count", "public rows only", "Integer range", "Is unset", "Has a value",
+                    "Next page", "First page", "Use in JavaScript or Rails", "vamp db query --from-env --table weather",
+                    "field=height&amp;is_null=true"] {
+        assert guide.contains(example)
+    }
+}
+
 test "the Studio guide distinguishes new databases, existing files and explicit connections" {
     let guide = docs().as_str()
     assert guide.contains("storage/databases/development.hcx")
@@ -23,6 +62,35 @@ test "the Studio guide distinguishes new databases, existing files and explicit 
     assert guide.contains("storage/databases/development.hcx") && guide.contains("vamp db studio --database tmp/development.hcx")
     assert guide.contains("development clients") && guide.contains("revoked")
     assert guide.contains("Follow table changes") && guide.contains("stream: true")
+}
+
+test "the backend guide separates owner access review from offline app types" {
+    let guide = docs().as_str()
+    for step in ["New tables stay closed and new fields stay hidden", "Schema → Transfer API access → Download access",
+                 "Keep <code>hemocortex-access.json</code> private", "all hidden names", "excludes clients and rows",
+                 "destination project owner", "Review access file", "who will be able to read existing rows",
+                 "Type the confirmation exactly as shown", "Apply access", "in one transaction",
+                 "both complete files from the same project revision", "omitting closed tables and hidden fields",
+                 "These offline commands leave permissions unchanged"] {
+        assert guide.contains(step)
+    }
+    let files = "--file hemocortex.json --access hemocortex-access.json"
+    assert guide.contains("vamp db schema check $files\n")
+    assert guide.contains("vamp db schema types $files\n")
+    assert guide.contains("vamp db schema types $files --lang ruby")
+}
+
+test "the unreleased access commands distinguish the source reader from destination publishing" {
+    let guide = docs().as_str()
+    for step in ["Transfer access with Vamp CLI (unreleased)", "VAMP_ACCESS_KEY", "Schema keys cannot change access",
+                 "Reveal access reader key", "Reveal access publish key", "open access to existing rows immediately",
+                 "vamp db access pull --origin http://127.0.0.1:45217 --project 2 --output hemocortex-access.json",
+                 "vamp db access push --origin http://127.0.0.1:45218 --project 2", "The first push only reviews changes",
+                 "--apply CODE --confirm 'PHRASE'", "Settings → API access deployment", "Create access reader",
+                 "Create access key", "Project keys", "https://vampiric.dev/docs/cli/#backend-access"] {
+        assert guide.contains(step)
+    }
+    assert !guide.contains("Only Studio applies access changes")
 }
 
 test "the evidence chart uses pooled percentiles, not pair or pilot numbers" {

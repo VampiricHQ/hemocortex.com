@@ -1,0 +1,16 @@
+namespace hemosite
+
+test "the development guide explains Daily count and age limits, recovery privacy and bounded SQL" {
+    let body = docs().as_str()
+    for text in ["Development builds also support", "up to four read-only common table expressions",
+        "When does a Daily backup expire?", "retainDaily", "retainDays", "verifies a replacement",
+        "vamp db backup expiry STATE", "Paste one line at a time", "Keep the full report private",
+        "vamp db backup status STATE --json", "data.backup.retention", "Review Daily expiry",
+        "keep the actual keys and approval on the trusted host", "current permissions",
+        "join named results directly to stored tables", "binary and Boolean keys",
+        "hc_assets.import_portable_text", "undo the whole paste", "drag images into order"] {
+        assert body.contains(text)
+    }
+    assert !body.contains("common table expressions and window functions remain outside")
+    assert !body.contains("give the table its own definition")
+}
