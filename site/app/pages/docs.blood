@@ -44,31 +44,105 @@ vamp build --release</code></pre>
 vamp db studio --database hc://127.0.0.1:4949</code></pre>
 <p>Studio requires a matching engine with <code>SHOW COLUMNS</code>. The v0.0.1 release predates Studio. The standalone database runs independently.</p></section>
 <section id="backend"><h2>Run an app backend</h2>
+<h3>Test in a disposable sandbox</h3>
+<p>Use matching development builds of Vamp CLI and Studio. This development-only sandbox runs on loopback. Use fictional data.</p>
+<pre><code>vamp db studio --sandbox --app-origin http://localhost:3000 --port 45217 --no-open</code></pre>
+<p>Studio registers client 1 in project 2 for your app. The sandbox includes private <code>notes</code> with an optional boolean <code>done</code> field and public-read <code>posts</code>. Keep Studio running. In a second terminal, preview the Next.js setup from your app root.</p>
+<pre><code>vamp db connect --origin http://127.0.0.1:45217 --project 2 --client 1 --app-origin http://localhost:3000 --setup nextjs --dry-run</code></pre>
+<p>Approve sign-ins in Studio by default. For automated tests, add <code>--approve-test-users</code> to the sandbox launch command. Anyone with local access can then sign in as a fictional <code>.test</code> user. Automatic approval covers ordinary sign-ins only for project 2, client 1. Recovery still requires manual approval.</p>
+<p>With automatic approval enabled and the local npm preview installed, run this example from your app. It creates a private note and checks that another user cannot read it.</p>
+<pre><code>node node_modules/@vampiric/hemocortex/examples/sandbox.mjs</code></pre>
+<p>To use your own definitions and policies in place of the sample tables, add <code>--schema hemocortex.json --access hemocortex-access.json</code> at launch. Supply both complete, matching exports. Press Ctrl+C when finished. A graceful shutdown deletes the temporary journal.</p>
+<h3>Keep a local database between runs</h3>
 <p>For a separate local database with app users, table policies and a project API, run the bundled backend mode from your app directory.</p>
 <pre><code>vamp db studio --backend --port 45217</code></pre>
 <p>Open the printed sign-in address and enter the Studio key. A new project uses <code>tmp/backend.hcx</code>. Create a text table named <code>notes</code> and choose <strong>Private by owner</strong>. In <strong>API clients</strong>, register your browser’s exact local origin. Copy the project endpoint and client ID. Keep the Studio key out of app code.</p>
 <p>Use fictional addresses ending in <code>.test</code>. Approve a sign-in under Users and exchange the ticket from the requesting client. Keep each user’s session separate. Both the editor and the native database listener belong on trusted loopback.</p>
 <h3>JavaScript and Rails preview</h3>
+<p>Next.js and JavaScript projects need <code>package.json</code>. Rails needs <code>config/routes.rb</code>. For Next.js without <code>tsconfig.json</code>, setup stops if <code>package.json</code> explicitly sets <code>"type": "commonjs"</code> because the generated JavaScript route uses ES modules.</p>
+<p>Install the local preview of <code>@vampiric/hemocortex</code> or <code>hemocortex-rails</code> separately. Vamp does not install packages. Use the sandbox command above or find your registration under <strong>API clients → Connect an app</strong>. For Next.js App Router, append <code>--setup nextjs --dry-run</code> to the printed connection command and run it from the app root.</p>
+<p>Choose the setup for your app. Check the paths, then repeat without <code>--dry-run</code> to create missing files. Vamp leaves existing files untouched and stops on conflicting content.</p>
+<ul>
+<li><strong>Next.js</strong> creates <code>.env.local</code>, <code>app/api/session/route.ts</code>, <code>lib/hemocortex.ts</code> and <code>lib/hemocortex-schema.d.ts</code>. Without <code>tsconfig.json</code>, the route and helper use <code>.js</code>. If the router lives in <code>src/app</code>, the helper and types go in <code>src/lib</code>. Restart Next.js to load <code>POST /api/session</code>.</li>
+<li><strong>JavaScript</strong> uses <code>--setup javascript</code> to create <code>.env.hemocortex</code>, <code>hemocortex.mjs</code> and <code>hemocortex-schema.d.ts</code>. In both JavaScript and Next.js, import the generated <code>hemocortex()</code> helper on the server. It returns <code>createBackend(process.env)</code>. Call <code>await hemocortex().verify()</code> to check your registration.</li>
+<li><strong>Rails</strong> uses <code>--setup rails</code> to create <code>.env.hemocortex</code>, <code>app/models/hemocortex_schema.rb</code>, <code>app/controllers/hemocortex_sessions_controller.rb</code> and <code>config/routes/hemocortex.rb</code>. Add <code>draw :hemocortex</code> inside the routes block in <code>config/routes.rb</code>.</li>
+</ul>
+<p>Keep environment files out of Git and load <code>.env.hemocortex</code> with your server’s environment loader. If your shell already exports <code>HEMOCORTEX_URL</code>, <code>HEMOCORTEX_CLIENT_ID</code> and <code>HEMOCORTEX_APP_ORIGIN</code>, replace the four registration flags with <code>--from-env</code>. Vamp then skips environment file creation. For example, preview one of these setups.</p>
+<pre><code>vamp db connect --from-env --setup javascript --dry-run
+vamp db connect --from-env --setup rails --dry-run</code></pre>
+<p>For settings alone, you can create a new Next.js environment file with</p>
+<pre><code>vamp db connect --origin http://127.0.0.1:45217 --project 2 --client 1 --app-origin http://localhost:3000 --output .env.local</code></pre>
+<p>Keep the file out of Git. If it exists, omit <code>--output .env.local</code> and merge the three printed settings with your existing configuration. Rails uses the same settings. Restart the app and confirm its registration before signing in.</p>
 <p>The development clients <code>@vampiric/hemocortex</code> and <code>hemocortex-rails</code> support reads, versioned writes, private files and change notifications. Use local packages while the clients are in preview. A watcher first requests a fresh snapshot. Reload the visible rows on <code>resync</code>, refetch changed rows and clear private state on <code>revoked</code>.</p>
+<p>In <strong>App users</strong>, expand the session count for an account to see registered clients and expiry times. A signed-in app can list sessions with <code>await db.auth.listSessions()</code> in JavaScript or <code>db.list_sessions</code> in Ruby. To keep this browser signed in and revoke the others, use <code>await db.auth.logoutOthers()</code> or <code>db.logout_others</code>. This also cancels pending sign-in and recovery requests for that account in the project.</p>
 <p>The clients read batches by default. For continuous events in the standalone development build, open <strong>API clients → Follow table changes</strong>. Expand a table for its URL and examples. Pass <code>stream: true</code> to <code>live</code> or <code>watch</code> when the table’s stream is listed in OpenAPI. Cloud can serve the same endpoint when continuous events are enabled.</p>
+<h3>Filter by a range or a missing value</h3>
+<p>With a matching development backend, try the local previews of <code>@vampiric/hemocortex</code> 0.14.0 and <code>hemocortex-rails</code> 0.15.0. Add a number field named <code>score</code> and a boolean field named <code>done</code> to <code>notes</code>. Expose both fields to the API. Use a signed-in client to read the user’s private notes.</p>
+<p>Find scores from −2 through 9 and count notes where nobody has set <code>done</code>. In JavaScript, use</p>
+<pre><code>const notes = db.from('notes')
+const range = {field: 'score', gte: -2, lt: 10}
+const rows = await notes.select(range)
+const unset = await notes.count({field: 'done', isNull: true})</code></pre>
+<p>In Rails, use the same bounds and the Ruby spelling of the null check.</p>
+<pre><code>range = {field: :score, gte: -2, lt: 10}
+rows = db.select(:notes, **range)
+unset = db.count(:notes, field: :done, is_null: true)</code></pre>
+<p>Choose one comparison for a field. Use <code>equals</code> for an exact value. To match a stored value, including <code>false</code>, zero or empty text, use <code>isNull: false</code> in JavaScript or <code>is_null: false</code> in Rails. For a number, set a lower bound (<code>gt</code> or <code>gte</code>), an upper bound (<code>lt</code> or <code>lte</code>), or both. The range must contain at least one integer. Use safe integers in JavaScript. Rails and the server accept signed 64-bit integers.</p>
+<p>Reuse the filter in <code>pages</code> or Ruby’s <code>each_page</code> to walk results. Use <code>live</code> to follow a page as edits move rows into or out of the filter. For a live total across all pages, use <code>liveCount</code> in JavaScript or <code>live_count</code> in Rails.</p>
+<p>To try this in Studio, open <strong>API clients → Explore</strong>. The request explorer reads public rows only. Use a separate public test table with an exposed <code>score</code> field. Choose <strong>Integer range</strong>, set <strong>At least</strong> to −2 and <strong>Less than</strong> to 10, then choose <strong>Send GET</strong> or <strong>Count matches across all pages</strong>. Clear the values before switching to <strong>Is unset</strong> or <strong>Has a value</strong>.</p>
+<h3>Run the same request in your app</h3>
+<p>In the development request explorer, choose <strong>Next page</strong> below a full response. Studio keeps the filters and advances the cursor. Use <strong>First page</strong> to return, even when the next page is empty.</p>
+<p>Copy the displayed <code>vamp db query</code> command to repeat the current read in a terminal. With the three registration settings exported, try this on a public test table named <code>weather</code> with an exposed integer field named <code>height</code>.</p>
+<pre><code>vamp db query --from-env --table weather --query 'limit=2&amp;field=height&amp;gte=-2&amp;lt=10'
+vamp db query --from-env --table weather --count --query 'field=height&amp;is_null=true' --json</code></pre>
+<p>Expand <strong>Use in JavaScript or Rails</strong> to copy a guest request into a server module or a Rails console. Load the same registration settings first. Inspect <code>result</code> for a page, row or count. When a request needs an integer beyond JavaScript’s safe range, use the Ruby or CLI example.</p>
 <h3>Review a schema before deployment</h3>
-<p>With matching development builds, download the schema as <code>hemocortex.json</code>. Keep it private because it includes hidden field names. The following commands validate the definitions and generate TypeScript types offline.</p>
+<p>With matching development builds, open <strong>Schema → Download schema</strong> in Studio and save <code>hemocortex.json</code>. These offline commands validate the definitions and generate TypeScript types for every table and field. Keep both files private because they include hidden names.</p>
 <pre><code>vamp db schema check
 vamp db schema types &gt; database.ts</code></pre>
-<p>In standalone development Studio choose <strong>Deploy schema → Reveal schema key</strong>. Give only the CLI this key through <code>VAMP_SCHEMA_KEY</code>. The development CLI can print the schema or compare it to a saved file. The second command fails if names, types or their order differ.</p>
-<pre><code>vamp db schema pull --origin http://127.0.0.1:45217 --project 2
+<p>In standalone development Studio choose <strong>Deploy schema → Reveal schema key</strong>. Give only the CLI this key through <code>VAMP_SCHEMA_KEY</code>. To save a fresh copy, choose a new private filename. The second command compares the live schema with the earlier download and fails if names, types or their order differ.</p>
+<pre><code>vamp db schema pull --origin http://127.0.0.1:45217 --project 2 --output current.json
 vamp db schema pull --origin http://127.0.0.1:45217 --project 2 --check hemocortex.json</code></pre>
 <p>To review permanent additions on this local project, run</p>
 <pre><code>vamp db schema push --origin http://127.0.0.1:45217 --project 2 --json</code></pre>
-<p>Check the destination and repeat with <code>--apply CODE</code> using the returned review code. Restarting Studio invalidates the key. A separate local Cloud backend needs its own key from Settings and its own origin and project ID. New tables start closed and fields hidden. Rows, accounts, files and permissions stay in the source project. See the <a href="https://vampiric.dev/docs/cli/#backend-schema">CLI guide</a> for the development workflow.</p></section>
+<p>Check the destination and repeat with <code>--apply CODE</code> using the returned review code. Restarting Studio invalidates the key. A separate local Cloud backend needs its own key from Settings and its own origin and project ID. Schema transfer copies definitions only. New tables stay closed and new fields stay hidden until you approve access. Rows, accounts and files stay in the source project.</p>
+<h3>Transfer API access separately</h3>
+<p>As the source project owner in development Studio, choose <strong>Schema → Transfer API access → Download access</strong>. Keep <code>hemocortex-access.json</code> private. It contains table policies, field visibility and all hidden names. It excludes clients and rows.</p>
+<p>After transferring the definitions, open <strong>Schema → Transfer API access</strong> as the destination project owner. Choose the file and select <strong>Review access file</strong>. Check the destination and who will be able to read existing rows. Type the confirmation exactly as shown and select <strong>Apply access</strong>. Studio applies the reviewed changes in one transaction. For a selective transfer, include every field of each selected table. Omitted tables keep their current access.</p>
+<h3>Transfer access with Vamp CLI (unreleased)</h3>
+<p>Use matching development builds. In standalone Studio, sign in as owner and open <strong>Deploy schema → Reveal access reader key</strong>. Set <code>VAMP_ACCESS_KEY</code> through your secret manager. Schema keys cannot change access. Run this command with your source origin and project ID from a private directory. Choose a new filename if the file already exists.</p>
+<pre><code>vamp db access pull --origin http://127.0.0.1:45217 --project 2 --output hemocortex-access.json</code></pre>
+<p>On the destination, choose <strong>Reveal access publish key</strong> and switch <code>VAMP_ACCESS_KEY</code> to that key. <strong>A publish key can open access to existing rows immediately.</strong> Keep it out of app code. This example reviews the file on a second Studio instance.</p>
+<pre><code>vamp db access push --origin http://127.0.0.1:45218 --project 2</code></pre>
+<p>Check the destination, audience and affected rows. The first push only reviews changes. To apply, repeat it with <code>--apply CODE --confirm 'PHRASE'</code>, substituting the code and exact quoted phrase from the review. Restarting standalone Studio invalidates both access keys.</p>
+<p>In a development Cloud backend, use <strong>Settings → API access deployment</strong>. Choose <strong>Create access reader</strong> to pull or <strong>Create access key</strong> to push. Use the backend’s own origin and project ID. Revoke keys under <strong>Project keys</strong>.</p>
+<h3>Generate types for the app</h3>
+<p>Download both complete files from the same project revision. With <code>--access</code>, the development Vamp CLI checks that every table, field and type matches. It reports app-visible counts and generates types in schema order, omitting closed tables and hidden fields.</p>
+<pre><code>vamp db schema check --file hemocortex.json --access hemocortex-access.json
+vamp db schema types --file hemocortex.json --access hemocortex-access.json
+vamp db schema types --file hemocortex.json --access hemocortex-access.json --lang ruby</code></pre>
+<p>The last two commands print TypeScript and Ruby definitions respectively. These offline commands leave permissions unchanged. See the <a href="https://vampiric.dev/docs/cli/#backend-access">CLI guide</a> for live access checks.</p></section>
 <section id="sql"><h2>SQL support</h2>
 <p>Hemocortex parses its own SQL dialect. Use the Blood session API for transactions, bound values and savepoints. PostgreSQL clients and database files are incompatible.</p>
 <pre><code>CREATE TABLE notes (id INTEGER PRIMARY KEY, title TEXT NOT NULL);
 INSERT INTO notes (id, title) VALUES (1, 'First light');
 SELECT id, title FROM notes ORDER BY id;</code></pre>
-<p>Each statement runs separately. The engine supports joins, constraints, indexes, grouped aggregates, conflict handling and writes with <code>RETURNING</code>. Subqueries, common table expressions and window functions remain outside this subset. See the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/sql.md">SQL reference</a>.</p></section>
+<p>Each statement runs separately. The engine supports joins, constraints, indexes, grouped aggregates, conflict handling and writes with <code>RETURNING</code>.</p>
+<p>Development builds also support <code>EXISTS</code> filters, ranking with <code>ROW_NUMBER</code>, <code>RANK</code> and <code>DENSE_RANK</code>, and up to four read-only common table expressions. You can join named results directly to stored tables. For example, rank the comments in each story and join the latest comment to its story title. See the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/sql.md">SQL reference</a> for the supported forms and limits.</p></section>
 <section id="storage"><h2>Storage and recovery</h2>
-<p>Keep the file and its entire sibling <code>.hcx.head</code> directory together on a filesystem that supports durable directory sync. Close the owner before copying. Test recovery on a disposable copy and consult the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/support.md">format and recovery guide</a> before upgrading.</p></section>
+<p>Keep the file and its entire sibling <code>.hcx.head</code> directory together on a filesystem that supports durable directory sync. Close the owner before copying. Test recovery on a disposable copy and consult the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/spec/support.md">format and recovery guide</a> before upgrading.</p>
+<h3>When does a Daily backup expire?</h3>
+<p>In matching development builds, use Studio to prepare the policy and Vamp CLI to review it. The Hemocortex maintenance tool enforces expiry. A timer calls the tool while the database is closed. Keep the encryption key and trusted backup receipts separate from the encrypted files.</p>
+<p>For example, set <code>retainDaily</code> to 2 and <code>retainDays</code> to 7. This keeps every copy younger than seven days and at least two successful copies when available. A copy can expire only after both limits are satisfied and Hemocortex verifies a replacement. A missed run or a failed backup cannot trigger deletion.</p>
+<p>After you <a href="https://github.com/VampiricHQ/hemocortex/blob/main/docs/operations.md">set up encrypted backups</a>, substitute the private state directory in this command.</p>
+<pre><code>vamp db backup expiry STATE</code></pre>
+<p>In Studio, open <strong>Backup policy → Review Daily expiry</strong>. Paste one line at a time to see each copy’s earliest projected expiry and how many newer copies it still needs. A delayed run can push that date back.</p>
+<p>The full operator report from <code>vamp db backup status STATE --json</code> includes the same forecast in <code>data.backup.retention</code>. Keep the full report private.</p>
+<h3>Recover one story</h3>
+<p>For an embedded journal, the development operator can compare an earlier backup with a newer one. Start from a deleted comment and find the story it referenced, even if the story uses a language and slug as its key. For binary and Boolean keys, the operator preserves leading zero bytes and explicit false values. Review the proposed rows in Studio, keep the actual keys and approval on the trusted host, and check the repaired copy with current permissions before switching over. The <a href="https://github.com/VampiricHQ/hemocortex/blob/main/ROADMAP.md">recovery checkpoints</a> track the local exercises and remaining hosted work.</p>
+<h3>Work with images and rich text</h3>
+<p>In a development build, an app can mount the Studio gallery editor and let an author drag images into order or use the Up and Down buttons. The rich text editor in Studio and the Linux reader can insert links and specific image versions. Both let you paste plain text and undo the whole paste.</p>
+<p>To replace an entire saved field, pass a supported Portable Text array and the revision the editor opened to <code>hc_assets.import_portable_text</code>. The host checks access to the existing and incoming references. See the <a href="https://github.com/VampiricHQ/hemocortex/blob/main/assets/README.md#import-portable-text-into-a-saved-field">import example</a> for field rules and image limits.</p></section>
 <section id="examples"><h2>Example apps</h2>
 <p>Try <a href="https://github.com/VampiricHQ/nightwire#run-locally">Nightwire</a>, <a href="https://github.com/VampiricHQ/coven#run-locally">Coven</a> or <a href="https://github.com/VampiricHQ/fangmates#run-locally">Fangmates</a>. The <a href="https://github.com/VampiricHQ/vamp_hemocortex">Vampiric adapter</a> connects Blood projects to the engine.</p></section>
 </article></div>
